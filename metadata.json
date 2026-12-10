@@ -1,0 +1,6 @@
+{
+  "name": "KiranaBill Ration",
+  "description": "100% Offline-First Indian Kirana Ration Billing & Live Price Calculator with GPS Local Stores and Thermal Receipt.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
