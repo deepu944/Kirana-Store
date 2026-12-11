@@ -101,49 +101,42 @@
       margin: 0 auto;
       padding: 8px 12px;
       display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-sizing: border-box;
+    }
+
+    .topbar-row-1 {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      width: 100%;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
-      flex-wrap: wrap;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: #FFFFFF;
       white-space: nowrap;
     }
 
-    .offline-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #ECFDF5;
-      font-size: 0.7rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
     .version-badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 6px;
+      padding: 1px 6px;
       border-radius: 5px;
-      background: rgba(255, 255, 255, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.32);
       color: #FFFFFF;
       font-family: var(--font-mono);
       font-size: 0.68rem;
@@ -151,6 +144,118 @@
       letter-spacing: 0.01em;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .live-sync {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 5px rgba(74, 222, 128, 0.7);
+      display: inline-block;
+    }
+
+    .live-dot.is-offline {
+      background: #FBBF24;
+      box-shadow: 0 0 5px rgba(251, 191, 36, 0.7);
+    }
+
+    .hdr-tools-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 140ms ease, transform 120ms ease;
+    }
+
+    .hdr-tools-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .hdr-tools-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tools-ai-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 5px #4ADE80;
+      flex-shrink: 0;
+    }
+
+    .tools-ai-dot.active {
+      display: inline-block;
+    }
+
+    .topbar-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .hdr-grid-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      width: 100%;
+      box-sizing: border-box;
+      transition: background-color 140ms ease, transform 120ms ease;
+    }
+
+    .hdr-grid-btn:active {
+      transform: scale(0.97);
+    }
+
+    .hdr-btn-scan {
+      background: rgba(254, 243, 199, 0.22);
+      border: 1px solid rgba(253, 224, 71, 0.65);
+      color: #FEF08A;
+    }
+
+    .hdr-btn-scan:hover {
+      background: rgba(254, 243, 199, 0.32);
+      border-color: #FDE047;
+    }
+
+    .hdr-btn-accent {
+      background: var(--accent);
+      border: 1px solid #22C55E;
+      color: #FFFFFF;
+    }
+
+    .hdr-btn-accent:hover {
+      background: var(--accent-hover);
     }
 
     .ai-ready-badge {
@@ -218,37 +323,6 @@
       vertical-align: middle;
     }
 
-    .live-sync {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: #D1FAE5;
-      white-space: nowrap;
-    }
-
-    .live-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #4ADE80;
-      display: inline-block;
-    }
-
-    .live-dot.is-offline {
-      background: #FBBF24;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      max-width: 100%;
-      min-width: 0;
-    }
-
     .hdr-btn {
       display: inline-flex;
       align-items: center;
@@ -269,20 +343,6 @@
 
     .hdr-btn:hover {
       background: rgba(255, 255, 255, 0.22);
-    }
-
-    .hdr-btn:active {
-      transform: scale(0.97);
-    }
-
-    .hdr-btn-accent {
-      background: var(--accent);
-      border-color: #22C55E;
-      color: #FFFFFF;
-    }
-
-    .hdr-btn-accent:hover {
-      background: var(--accent-hover);
     }
 
     /* Generic Buttons (Modals & Inline Actions) */
@@ -420,16 +480,19 @@
     }
 
     .gps-controls-group {
-      display: inline-flex;
+      display: flex;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
+      justify-content: space-between;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .gps-precision-pill {
-      display: none;
+      display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
       height: 28px;
       padding: 0 9px;
@@ -437,7 +500,10 @@
       font-size: 11px;
       font-weight: 800;
       white-space: nowrap;
-      border: 1px solid transparent;
+      border: 1px solid #86EFAC;
+      background: #DCFCE7;
+      color: #166534;
+      flex: 0 0 auto;
     }
 
     .gps-precision-pill.visible {
@@ -456,47 +522,22 @@
       color: #92400E;
     }
 
-    .gps-recalibrate-btn {
-      display: none;
-      align-items: center;
-      gap: 3px;
-      height: 28px;
-      padding: 0 8px;
-      border-radius: 999px;
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
-      color: #334155;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .gps-recalibrate-btn.visible {
-      display: inline-flex;
-    }
-
-    .gps-recalibrate-btn:hover {
-      background: #F1F5F9;
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
     .gps-pill {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
-      height: 32px;
-      padding: 0 11px;
+      height: 28px;
+      padding: 0 10px;
       border-radius: 999px;
       border: 1px solid var(--accent-border);
       background: var(--accent-soft);
       color: var(--primary);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
+      flex: 0 0 auto;
       transition: background-color 140ms ease, transform 120ms ease;
     }
 
@@ -506,6 +547,12 @@
 
     .gps-pill:active {
       transform: scale(0.97);
+    }
+
+    .gps-spin {
+      display: none;
+      font-size: 12px;
+      line-height: 1;
     }
 
     .gps-pill.locating .gps-spin {
@@ -686,16 +733,14 @@
       letter-spacing: 0.01em;
     }
 
-    .store-selector-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .store-search-row {
+      width: 100%;
+      margin-bottom: 7px;
     }
 
     .store-search-wrap {
       position: relative;
-      flex: 0 1 265px;
-      min-width: 185px;
+      width: 100%;
     }
 
     .store-search-icon {
@@ -710,7 +755,7 @@
 
     .store-search-input {
       width: 100%;
-      height: 40px;
+      height: 38px;
       padding: 6px 28px 6px 29px;
       border-radius: 8px;
       border: 1px solid #CBD5E1;
@@ -719,6 +764,7 @@
       font-size: 12.5px;
       font-weight: 600;
       min-width: 0;
+      box-sizing: border-box;
     }
 
     .store-search-input:focus {
@@ -756,7 +802,7 @@
       left: 0;
       right: 0;
       top: calc(100% + 4px);
-      min-width: 290px;
+      width: 100%;
       background: #FFFFFF;
       border: 1px solid #CBD5E1;
       border-radius: 8px;
@@ -827,18 +873,14 @@
       vertical-align: middle;
     }
 
-    .store-select-actions-group {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .store-dropdown-row {
+      width: 100%;
+      margin-bottom: 7px;
     }
 
     .store-select {
-      flex: 1;
-      min-width: 0;
-      height: 40px;
+      width: 100%;
+      height: 38px;
       padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid #CBD5E1;
@@ -847,13 +889,15 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      box-sizing: border-box;
     }
 
-    .store-actions-inline {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+    .store-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
     }
 
     .stores-count-badge {
@@ -871,8 +915,9 @@
     }
 
     .store-action-btn {
-      height: 40px;
-      padding: 0 10px;
+      width: 100%;
+      height: 36px;
+      padding: 0 6px;
       border-radius: 8px;
       border: 1px solid #CBD5E1;
       background: #FFFFFF;
@@ -883,7 +928,13 @@
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
+      box-sizing: border-box;
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 130ms ease, border-color 130ms ease;
     }
 
     .store-action-btn:hover {
@@ -895,6 +946,87 @@
       background: #ECFDF5;
       border-color: var(--primary);
       color: var(--primary);
+    }
+
+    /* Clean Tools Modal */
+    .tools-modal-content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tools-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tools-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tools-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tools-card-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .tools-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .tools-card-desc {
+      font-size: 11px;
+      color: var(--text-soft);
+      line-height: 1.3;
+    }
+
+    .tools-key-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .tools-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tools-input-row input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+
+    .tools-key-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     .store-directions-link {
@@ -2207,45 +2339,49 @@
     /* Mobile Ultra-Compact Layout (<= 640px) */
     @media (max-width: 640px) {
       .topbar-inner {
-        padding: 8px 10px;
+        padding: 7px 10px;
+        gap: 6px;
+      }
+      .topbar-row-1 {
         gap: 6px;
       }
       .brand-group {
-        gap: 5px;
-        flex-wrap: wrap;
-        width: 100%;
-        max-width: 100%;
+        gap: 6px;
         min-width: 0;
+        flex: 1;
       }
       .brand-title {
-        font-size: 13px;
+        font-size: 1rem;
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .offline-tag {
-        font-size: 10px;
-        padding: 2px 6px;
-        flex-shrink: 0;
-      }
       .version-badge {
         font-size: 10px;
-        padding: 2px 5px;
+        padding: 1px 5px;
       }
       #syncStatusIndicator {
         display: inline-flex;
         align-items: center;
-        gap: 4px;
-        font-size: 10px;
-        font-weight: 700;
-        padding: 2px 6px;
-        border-radius: 5px;
+        gap: 3px;
+        padding: 1px 4px;
+        border-radius: 4px;
         background: rgba(255, 255, 255, 0.14);
-        color: #ECFDF5;
-        white-space: nowrap;
         flex-shrink: 0;
       }
-      .sync-detail-text {
-        display: none;
+      .hdr-tools-btn {
+        height: 30px;
+        padding: 0 9px;
+        font-size: 11px;
+      }
+      .topbar-row-2 {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .hdr-grid-btn {
+        height: 36px;
+        font-size: 12px;
+        padding: 0 8px;
+        gap: 5px;
       }
       .toast {
         position: fixed;
@@ -2259,28 +2395,6 @@
       }
       .toast.show {
         transform: translateX(-50%) translateY(0);
-      }
-      .top-actions {
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        width: 100%;
-        max-width: 100%;
-        gap: 5px;
-      }
-      .hdr-btn {
-        grid-column: span 2;
-        width: 100%;
-        min-width: 0;
-        height: auto;
-        min-height: 32px;
-        padding: 5px 6px;
-        font-size: 11px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .hdr-btn:nth-child(4),
-      .hdr-btn:nth-child(5) {
-        grid-column: span 3;
       }
       .container {
         padding: 8px 10px;
@@ -2314,30 +2428,24 @@
       .gps-controls-group {
         width: 100%;
         max-width: 100%;
-        flex-wrap: wrap;
-        justify-content: flex-start;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
       }
       .gps-pill {
-        height: auto;
-        padding: 4px 8px;
+        height: 28px;
+        padding: 0 9px;
         font-size: 11px;
         gap: 4px;
+        flex: 0 0 auto;
       }
-      .gps-precision-pill,
-      .gps-recalibrate-btn {
-        height: 24px;
-        padding: 0 7px;
-        font-size: 10px;
-      }
-      #gpsPillLabel {
-        font-size: 0;
-      }
-      #gpsPillLabel::after {
-        content: '📍 Detect GPS';
+      .gps-precision-pill {
+        height: 28px;
+        padding: 0 8px;
         font-size: 11px;
-      }
-      .gps-pill.locating #gpsPillLabel::after {
-        content: '📍 Locking...';
+        flex: 0 0 auto;
       }
       .stores-section-header {
         margin-bottom: 4px;
@@ -2355,13 +2463,10 @@
         font-size: 10px;
         flex-shrink: 0;
       }
-      .store-selector-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 5px;
+      .store-search-row {
+        margin-bottom: 6px;
       }
       .store-search-wrap {
-        flex: none;
         width: 100%;
         min-width: 0;
       }
@@ -2370,8 +2475,8 @@
         font-size: 11px;
       }
       .store-search-input {
-        height: 32px;
-        padding: 4px 26px 4px 26px;
+        height: 34px;
+        padding: 4px 26px;
         font-size: 12px;
       }
       .store-suggestions-dropdown {
@@ -2379,27 +2484,23 @@
         width: 100%;
         max-height: 240px;
       }
-      .store-select-actions-group {
-        width: 100%;
-        gap: 5px;
-        flex-wrap: wrap;
+      .store-dropdown-row {
+        margin-bottom: 6px;
       }
       .store-select {
-        flex: 1 1 170px;
-        min-width: 0;
-        max-width: 100%;
-        height: 34px;
+        width: 100%;
+        height: 36px;
         padding: 4px 8px;
         font-size: 12px;
       }
-      .store-actions-inline {
-        gap: 4px;
-        flex-wrap: wrap;
-        max-width: 100%;
+      .store-action-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 6px;
+        width: 100%;
       }
       .store-action-btn {
         height: 34px;
-        padding: 0 7px;
+        padding: 0 4px;
         font-size: 11px;
       }
       .filters-panel {
@@ -2454,17 +2555,25 @@
     }
 
     @media (max-width: 390px) {
-      .top-actions {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .brand-title {
+        font-size: 0.95rem;
       }
-      .hdr-btn {
-        grid-column: span 1;
+      .hdr-grid-btn {
+        font-size: 11.5px;
+        padding: 0 6px;
+        gap: 4px;
       }
-      .hdr-btn:nth-child(4) {
-        grid-column: span 1;
+      .gps-controls-group {
+        gap: 5px;
       }
-      .hdr-btn:nth-child(5) {
-        grid-column: span 2;
+      .gps-precision-pill,
+      .gps-pill {
+        font-size: 10px;
+        padding: 0 6px;
+      }
+      .store-action-btn {
+        font-size: 10px;
+        padding: 0 2px;
       }
       .ocr-btn-row {
         grid-template-columns: 1fr;
@@ -2482,7 +2591,7 @@
         padding: 0 !important;
       }
       .topbar, .container, .cart-bar, .toast,
-      #editItemModal, #addItemModal, #renameStoreModal, #addStoreModal, #barcodeScannerModal, #aiVisionKeyModal,
+      #editItemModal, #addItemModal, #renameStoreModal, #addStoreModal, #barcodeScannerModal, #toolsModal, #aiVisionKeyModal,
       .bill-modal-chrome, .receipt-item-controls {
         display: none !important;
       }
@@ -2511,22 +2620,23 @@
   <!-- Clean Forest Emerald Top Header (No Install App Button) -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand-group">
-        <h1 class="brand-title">🛒 KiranaBill Ration</h1>
-        <span class="version-badge" id="appVersionBadge">v1.1.2</span>
-        <span class="ai-ready-badge" id="aiVisionReadyBadge">AI Vision Ready ✨</span>
-        <span class="offline-tag">✅ Offline Ready</span>
-        <span class="live-sync" id="syncStatusIndicator">
-          <span class="live-dot" id="syncStatusDot"></span>
-          <span id="syncStatusText">Synced</span>
-        </span>
+      <div class="topbar-row-1">
+        <div class="brand-group">
+          <h1 class="brand-title">🛒 KiranaBill</h1>
+          <span class="version-badge" id="appVersionBadge">v1.1.4</span>
+          <span class="live-sync" id="syncStatusIndicator" title="Sync Status">
+            <span class="live-dot" id="syncStatusDot"></span>
+            <span id="syncStatusText" style="display:none;">Synced</span>
+          </span>
+        </div>
+        <button type="button" class="hdr-tools-btn" id="btnOpenToolsModal" title="Tools &amp; Settings">
+          <span>⚙️ Tools</span>
+          <span class="tools-ai-dot" id="toolsAiDot" title="AI Vision Ready"></span>
+        </button>
       </div>
-      <div class="top-actions">
-        <button type="button" class="hdr-btn" id="btnOpenAiKeyModal" title="Set Gemini Vision AI Key">⚙️ AI Scanner Key</button>
-        <button type="button" class="hdr-btn" id="btnMarketRates" title="Update Market Rates">📈 Update Rates</button>
-        <button type="button" class="hdr-btn" id="btnRefreshAll" title="Reset filters &amp; refresh location/rates">🔄 Refresh</button>
-        <button type="button" class="hdr-btn hdr-btn-scan" id="btnOpenScanner" title="Scan Barcode or GS1 QR">📷 Scan Barcode / QR</button>
-        <button type="button" class="hdr-btn hdr-btn-accent" id="btnOpenAddItem">+ Add Item</button>
+      <div class="topbar-row-2">
+        <button type="button" class="hdr-grid-btn hdr-btn-scan" id="btnOpenScanner" title="Scan Barcode or GS1 QR">📷 Scan Packet / QR</button>
+        <button type="button" class="hdr-grid-btn hdr-btn-accent" id="btnOpenAddItem" title="Add New Item to List">+ Add Item</button>
       </div>
     </div>
   </header>
@@ -2544,11 +2654,10 @@
           <button type="button" class="address-edit-btn" id="btnEditAddress" title="Search building, shop, gali or city" aria-label="Search address">✏️</button>
         </div>
         <div class="gps-controls-group">
-          <span class="gps-precision-pill" id="gpsPrecisionPill" role="status" aria-live="polite"></span>
-          <button type="button" class="gps-recalibrate-btn" id="btnRecalibrateGps" title="Re-calibrate high-accuracy GPS satellite lock">🔄 Re-calibrate GPS</button>
-          <button type="button" class="gps-pill" id="btnDetectLocation">
-            <span id="gpsPillLabel">📍 Detect GPS</span>
-            <span class="gps-spin">↻</span>
+          <span class="gps-precision-pill visible precision-pinpoint" id="gpsPrecisionPill" role="status" aria-live="polite">🎯 Pinpoint GPS</span>
+          <button type="button" class="gps-pill" id="btnRefreshGps" title="Refresh multi-sample high-accuracy GPS location">
+            <span id="gpsPillLabel">📍 Refresh GPS</span>
+            <span class="gps-spin" id="gpsSpinIcon" aria-hidden="true">↻</span>
           </button>
         </div>
       </div>
@@ -2574,7 +2683,7 @@
         <span class="stores-count-badge tabular" id="storesCountBadge">0 Stores Found</span>
       </div>
 
-      <div class="store-selector-row">
+      <div class="store-search-row">
         <div class="store-search-wrap" id="storeSearchWrap">
           <span class="store-search-icon" aria-hidden="true">🔍</span>
           <input
@@ -2587,14 +2696,16 @@
           <button type="button" id="btnClearStoreSearch" class="store-search-clear" aria-label="Clear store search">✕</button>
           <div class="store-suggestions-dropdown" id="storeSuggestionsList" role="listbox" aria-label="Store Search Results"></div>
         </div>
-        <div class="store-select-actions-group">
-          <select id="storeSelector" class="store-select" aria-label="Nearby and All Stores (Nearest First)"></select>
-          <div class="store-actions-inline">
-            <a class="store-action-btn store-directions-link" id="btnSelectedStoreDirections" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.6279,77.3649" target="_blank" rel="noopener noreferrer" title="Open Google Maps Directions to selected store">🗺️ Directions</a>
-            <button type="button" class="store-action-btn" id="btnEditSelectedStore" title="Rename or edit selected store discount">✏️ Edit</button>
-            <button type="button" class="store-action-btn store-action-add" id="btnOpenAddStore" title="Add custom nearby store">+ Add</button>
-          </div>
-        </div>
+      </div>
+
+      <div class="store-dropdown-row">
+        <select id="storeSelector" class="store-select" aria-label="Nearby and All Stores (Nearest First)"></select>
+      </div>
+
+      <div class="store-action-grid">
+        <a class="store-action-btn store-directions-link" id="btnSelectedStoreDirections" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.6279,77.3649" target="_blank" rel="noopener noreferrer" title="Open Google Maps Directions to selected store">🗺️ Directions</a>
+        <button type="button" class="store-action-btn" id="btnEditSelectedStore" title="Rename or edit selected store discount">✏️ Edit Store</button>
+        <button type="button" class="store-action-btn store-action-add" id="btnOpenAddStore" title="Add custom nearby store">+ New Store</button>
       </div>
       <div class="nearby-stores-strip" id="nearbyStoresStrip" aria-label="Nearby Stores Quick Cards"></div>
     </section>
@@ -2643,7 +2754,7 @@
   <footer class="cart-bar" id="cartBar">
     <div class="cart-bar-inner">
       <div class="cart-summary-info">
-        <div class="cart-count-line"><span id="cartCountLine">0 Items in Ration List</span><span class="cart-version-tag" id="footerVersionBadge">v1.1.2</span></div>
+        <div class="cart-count-line"><span id="cartCountLine">0 Items in Ration List</span><span class="cart-version-tag" id="footerVersionBadge">v1.1.4</span></div>
         <div class="cart-total-line">
           <span class="cart-grand-total tabular" id="cartGrandTotal">₹0.00</span>
           <span class="cart-saved-line tabular" id="cartSavedLine">Save ₹0.00</span>
@@ -2963,34 +3074,70 @@
     </div>
   </div>
 
-  <!-- Gemini Vision AI Key Setup Modal -->
-  <div class="modal-backdrop" id="aiVisionKeyModal" role="dialog" aria-modal="true" aria-labelledby="aiVisionKeyTitle">
+  <!-- Compact Tools & Settings Modal -->
+  <div class="modal-backdrop" id="toolsModal" role="dialog" aria-modal="true" aria-labelledby="toolsModalTitle">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 class="modal-title" id="aiVisionKeyTitle">⚙️ Gemini AI Scanner Key Setup</h3>
-        <button type="button" class="modal-close" data-close="aiVisionKeyModal" aria-label="Close">✕</button>
+        <h3 class="modal-title" id="toolsModalTitle">⚙️ App Tools &amp; Settings</h3>
+        <button type="button" class="modal-close" data-close="toolsModal" aria-label="Close tools">✕</button>
       </div>
-      <form id="geminiVisionKeyForm" class="form-grid" autocomplete="off">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-          <span style="font-size:12px; color:var(--text-muted); font-weight:600;">Primary Vision Reader: <strong>gemini-3.5-flash-lite</strong> (Fallback: gemini-3-flash-preview)</span>
-          <span class="ai-panel-badge" id="aiKeyModalStatusBadge">AI Vision Ready ✨</span>
+      <div class="tools-modal-content">
+        <!-- 1. AI Vision Key Setup -->
+        <div class="tools-card">
+          <div class="tools-card-head">
+            <div class="tools-card-title-group">
+              <span class="tools-card-icon" aria-hidden="true">✨</span>
+              <div>
+                <div class="tools-card-title">Gemini Vision AI Scanner Key</div>
+                <div class="tools-card-desc">Models: gemini-3.5-flash-lite / gemini-3-flash-preview</div>
+              </div>
+            </div>
+            <span class="ai-panel-badge" id="toolsModalAiStatusBadge">AI Vision Ready ✨</span>
+          </div>
+          <form id="geminiVisionKeyForm" class="tools-key-form" autocomplete="off">
+            <div class="tools-input-row">
+              <input type="password" id="geminiVisionKeyInput" placeholder="Paste Gemini API key (AIza...)" autocomplete="off" />
+              <button type="button" class="btn" id="btnToggleAiKeyVisibility" style="height:36px; padding:0 10px; font-size:11.5px;">👁️ Show</button>
+            </div>
+            <p style="margin:0; font-size:11px; color:var(--text-soft); line-height:1.35;">
+              Extracts rotated MRP, weight, batch, barcode &amp; expiry from packet photos. Stored locally on this device only. When unset or offline, built-in Barcode + Tesseract OCR is active.
+            </p>
+            <div class="tools-key-actions">
+              <button type="button" class="btn btn-danger" id="btnClearAiVisionKey" style="font-size:11.5px; height:32px; padding:0 9px;">Clear Key</button>
+              <button type="button" class="btn" data-close="toolsModal" style="font-size:11.5px; height:32px; padding:0 10px;">Close</button>
+              <button type="submit" class="btn btn-primary" id="btnSaveAiVisionKey" style="font-size:11.5px; height:32px; padding:0 12px;">Save Key</button>
+            </div>
+          </form>
         </div>
-        <div class="field">
-          <label for="geminiVisionKeyInput">Google AI Studio Gemini API Key (Saved on this device only)</label>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input type="password" id="geminiVisionKeyInput" placeholder="Paste Gemini API key (AIza...)" autocomplete="off" style="flex:1;" />
-            <button type="button" class="btn" id="btnToggleAiKeyVisibility" style="height:36px; padding:0 10px; font-size:11.5px;">👁️ Show</button>
+
+        <!-- 2. Update Master Market Rates -->
+        <div class="tools-card">
+          <div class="tools-card-head">
+            <div class="tools-card-title-group">
+              <span class="tools-card-icon" aria-hidden="true">📈</span>
+              <div>
+                <div class="tools-card-title">Live Market Rates Sync</div>
+                <div class="tools-card-desc">Sync retail &amp; wholesale benchmark prices from GoI Commodity Index</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnMarketRates" style="height:34px; font-size:12px; padding:0 12px; flex-shrink:0;">📈 Update Rates</button>
           </div>
         </div>
-        <p style="margin:0; font-size:11.5px; color:var(--text-soft); line-height:1.4;">
-          Paste your free Google AI Studio key to extract rotated MRP, weight, batch, barcode, and expiry from full packet photos in 1–2 seconds. When offline or unset, the app automatically falls back to built-in Barcode + Tesseract OCR.
-        </p>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-danger" id="btnClearAiVisionKey">Clear Key</button>
-          <button type="button" class="btn" data-close="aiVisionKeyModal">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="btnSaveAiVisionKey">Save AI Key</button>
+
+        <!-- 3. Refresh App & GPS -->
+        <div class="tools-card">
+          <div class="tools-card-head">
+            <div class="tools-card-title-group">
+              <span class="tools-card-icon" aria-hidden="true">🔄</span>
+              <div>
+                <div class="tools-card-title">Refresh App &amp; GPS</div>
+                <div class="tools-card-desc">Reset search/filters and recalibrate live GPS location lock</div>
+              </div>
+            </div>
+            <button type="button" class="btn" id="btnRefreshAll" style="height:34px; font-size:12px; padding:0 12px; flex-shrink:0;">🔄 Refresh App</button>
+          </div>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -3004,7 +3151,7 @@
     /* =========================================================================
        1. CONSTANTS, UNIT MULTIPLIERS & STORAGE KEYS
        ========================================================================= */
-    const APP_VERSION = '1.1.2';
+    const APP_VERSION = '1.1.4';
     const DB_VERSION = '2026-12-11-FINAL-V5';
     var APP_VERSION_KEY = 'kirana_app_version';
     var GEMINI_VISION_KEY_STORAGE = 'gemini_vision_api_key';
@@ -3832,11 +3979,14 @@
 
     function updateAiVisionKeyBadges() {
       var hasKey = !!getStoredGeminiVisionKey();
-      var badgeIds = ['aiVisionReadyBadge', 'addModalAiReadyBadge', 'scannerAiReadyBadge', 'aiKeyModalStatusBadge'];
+      var badgeIds = ['aiVisionReadyBadge', 'addModalAiReadyBadge', 'scannerAiReadyBadge', 'aiKeyModalStatusBadge', 'toolsModalAiStatusBadge'];
       for (var i = 0; i < badgeIds.length; i++) {
         var el = document.getElementById(badgeIds[i]);
         if (el) el.classList.toggle('visible', hasKey);
       }
+      var aiDot = document.getElementById('toolsAiDot');
+      if (aiDot) aiDot.classList.toggle('active', hasKey);
+
       var linkIds = ['btnAddModalAiKeyLink', 'btnScannerAiKeyLink'];
       for (var j = 0; j < linkIds.length; j++) {
         var lk = document.getElementById(linkIds[j]);
@@ -3848,7 +3998,7 @@
       }
     }
 
-    function openAiVisionKeyModal() {
+    function openToolsModal() {
       var inp = document.getElementById('geminiVisionKeyInput');
       var visBtn = document.getElementById('btnToggleAiKeyVisibility');
       if (inp) {
@@ -3857,10 +4007,14 @@
       }
       if (visBtn) visBtn.textContent = '👁️ Show';
       updateAiVisionKeyBadges();
-      openModal('aiVisionKeyModal');
+      openModal('toolsModal');
       setTimeout(function () {
         if (inp) inp.focus();
       }, 45);
+    }
+
+    function openAiVisionKeyModal() {
+      openToolsModal();
     }
 
     function applyAppVersionUpdateAndCacheBust() {
@@ -5178,25 +5332,22 @@
 
     function updateGpsPrecisionUI() {
       var pill = document.getElementById('gpsPrecisionPill');
-      var recalBtn = document.getElementById('btnRecalibrateGps');
       var acc = (typeof state.gpsAccuracy === 'number' && !isNaN(state.gpsAccuracy) && state.gpsAccuracy > 0)
         ? Math.round(state.gpsAccuracy)
         : null;
       if (pill) {
+        pill.classList.add('visible');
         if (acc !== null) {
-          pill.classList.add('visible');
           pill.classList.toggle('precision-pinpoint', acc <= 30);
           pill.classList.toggle('precision-coarse', acc > 30);
           pill.textContent = acc <= 30
             ? ('🎯 Pinpoint GPS (±' + acc + 'm)')
             : ('📡 GPS (±' + acc + 'm)');
         } else {
-          pill.classList.remove('visible', 'precision-pinpoint', 'precision-coarse');
-          pill.textContent = '';
+          pill.classList.add('precision-pinpoint');
+          pill.classList.remove('precision-coarse');
+          pill.textContent = '🎯 Pinpoint GPS';
         }
-      }
-      if (recalBtn) {
-        recalBtn.classList.toggle('visible', acc !== null || !!state.coords);
       }
     }
 
@@ -5855,15 +6006,21 @@
     }
 
     function setGpsDetecting(isDetecting, customText) {
-      var pill = document.getElementById('btnDetectLocation');
+      var btn = document.getElementById('btnRefreshGps') || document.getElementById('btnDetectLocation');
       var label = document.getElementById('gpsPillLabel');
-      if (!pill || !label) return;
+      var precPill = document.getElementById('gpsPrecisionPill');
       if (isDetecting) {
-        pill.classList.add('locating');
-        label.textContent = customText || '📍 Locking GPS...';
+        if (btn) btn.classList.add('locating');
+        if (label) label.textContent = '📍 Refreshing...';
+        if (precPill) {
+          precPill.classList.add('visible', 'precision-coarse');
+          precPill.classList.remove('precision-pinpoint');
+          precPill.textContent = customText || '📡 Locating...';
+        }
       } else {
-        pill.classList.remove('locating');
-        label.textContent = '📍 Detect GPS';
+        if (btn) btn.classList.remove('locating');
+        if (label) label.textContent = '📍 Refresh GPS';
+        updateGpsPrecisionUI();
       }
     }
 
@@ -5889,7 +6046,7 @@
         return;
       }
 
-      setGpsDetecting(true, forceRecalibrate ? '🔄 Calibrating GPS...' : '📍 Locking GPS...');
+      setGpsDetecting(true, '📡 Locating...');
       var geoSettled = false;
       var bestPos = null;
       var sampleWindowTimer = null;
@@ -9798,55 +9955,79 @@
         showToast('📴 Offline Mode — cached address & rates active');
       });
 
-      // Topbar buttons
-      document.getElementById('btnRefreshAll').addEventListener('click', function () {
-        state.filters = { search: '', category: 'ALL', brand: 'ALL', size: 'ALL', expiryOnly: false };
-        document.getElementById('searchInput').value = '';
-        document.getElementById('btnClearSearch').classList.remove('visible');
-        renderBrandDropdown();
-        renderCategoryChips();
-        renderSizeChips();
-        renderItems();
-        syncMarketPrices(false);
-        if (navigator.onLine && !state.addressLocked) {
-          detectExactLocation(false);
-        }
-      });
-
-      document.getElementById('btnOpenAiKeyModal').addEventListener('click', openAiVisionKeyModal);
-      document.getElementById('btnAddModalAiKeyLink').addEventListener('click', openAiVisionKeyModal);
-      document.getElementById('btnScannerAiKeyLink').addEventListener('click', openAiVisionKeyModal);
-      document.getElementById('btnToggleAiKeyVisibility').addEventListener('click', function () {
-        var inp = document.getElementById('geminiVisionKeyInput');
-        if (!inp) return;
-        var nextType = inp.type === 'password' ? 'text' : 'password';
-        inp.type = nextType;
-        this.textContent = nextType === 'text' ? '🙈 Hide' : '👁️ Show';
-      });
-      document.getElementById('geminiVisionKeyForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var inp = document.getElementById('geminiVisionKeyInput');
-        var val = inp ? inp.value.trim() : '';
-        if (inp) inp.value = val;
-        try {
-          if (val) {
-            localStorage.setItem(GEMINI_VISION_KEY_STORAGE, val);
-          } else {
-            localStorage.removeItem(GEMINI_VISION_KEY_STORAGE);
+      // Tools & Refresh buttons
+      var btnRefresh = document.getElementById('btnRefreshAll');
+      if (btnRefresh) {
+        btnRefresh.addEventListener('click', function () {
+          closeModal('toolsModal');
+          state.filters = { search: '', category: 'ALL', brand: 'ALL', size: 'ALL', expiryOnly: false };
+          document.getElementById('searchInput').value = '';
+          document.getElementById('btnClearSearch').classList.remove('visible');
+          renderBrandDropdown();
+          renderCategoryChips();
+          renderSizeChips();
+          renderItems();
+          syncMarketPrices(false);
+          if (navigator.onLine && !state.addressLocked) {
+            detectExactLocation(false);
           }
-        } catch (err) {}
-        updateAiVisionKeyBadges();
-        closeModal('aiVisionKeyModal');
-        showToast(val ? '✨ AI Vision Ready! Gemini 3.5 Flash-Lite enabled' : 'AI Scanner Key cleared — using offline Barcode + OCR', !!val);
-      });
-      document.getElementById('btnClearAiVisionKey').addEventListener('click', function () {
-        var inp = document.getElementById('geminiVisionKeyInput');
-        if (inp) inp.value = '';
-        try { localStorage.removeItem(GEMINI_VISION_KEY_STORAGE); } catch (err) {}
-        updateAiVisionKeyBadges();
-        closeModal('aiVisionKeyModal');
-        showToast('AI Scanner Key removed — offline Barcode + OCR active');
-      });
+          showToast('🔄 App filters reset & GPS refreshed', true);
+        });
+      }
+
+      var btnTools = document.getElementById('btnOpenToolsModal');
+      if (btnTools) btnTools.addEventListener('click', openToolsModal);
+      var btnAiKey = document.getElementById('btnOpenAiKeyModal');
+      if (btnAiKey) btnAiKey.addEventListener('click', openToolsModal);
+      var btnAddModalAi = document.getElementById('btnAddModalAiKeyLink');
+      if (btnAddModalAi) btnAddModalAi.addEventListener('click', openToolsModal);
+      var btnScannerAi = document.getElementById('btnScannerAiKeyLink');
+      if (btnScannerAi) btnScannerAi.addEventListener('click', openToolsModal);
+
+      var btnToggleVis = document.getElementById('btnToggleAiKeyVisibility');
+      if (btnToggleVis) {
+        btnToggleVis.addEventListener('click', function () {
+          var inp = document.getElementById('geminiVisionKeyInput');
+          if (!inp) return;
+          var nextType = inp.type === 'password' ? 'text' : 'password';
+          inp.type = nextType;
+          this.textContent = nextType === 'text' ? '🙈 Hide' : '👁️ Show';
+        });
+      }
+
+      var keyForm = document.getElementById('geminiVisionKeyForm');
+      if (keyForm) {
+        keyForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inp = document.getElementById('geminiVisionKeyInput');
+          var val = inp ? inp.value.trim() : '';
+          if (inp) inp.value = val;
+          try {
+            if (val) {
+              localStorage.setItem(GEMINI_VISION_KEY_STORAGE, val);
+            } else {
+              localStorage.removeItem(GEMINI_VISION_KEY_STORAGE);
+            }
+          } catch (err) {}
+          updateAiVisionKeyBadges();
+          closeModal('toolsModal');
+          closeModal('aiVisionKeyModal');
+          showToast(val ? '✨ AI Vision Ready! Gemini 3.5 Flash-Lite enabled' : 'AI Scanner Key cleared — using offline Barcode + OCR', !!val);
+        });
+      }
+
+      var btnClearKey = document.getElementById('btnClearAiVisionKey');
+      if (btnClearKey) {
+        btnClearKey.addEventListener('click', function () {
+          var inp = document.getElementById('geminiVisionKeyInput');
+          if (inp) inp.value = '';
+          try { localStorage.removeItem(GEMINI_VISION_KEY_STORAGE); } catch (err) {}
+          updateAiVisionKeyBadges();
+          closeModal('toolsModal');
+          closeModal('aiVisionKeyModal');
+          showToast('AI Scanner Key removed — offline Barcode + OCR active');
+        });
+      }
 
       document.getElementById('btnOpenAddItem').addEventListener('click', function () {
         openAddItemWithPrefill({});
@@ -9933,17 +10114,18 @@
         });
       });
 
-      document.getElementById('btnMarketRates').addEventListener('click', function () {
-        runDirectMarketRateUpdate();
-      });
+      var btnMkt = document.getElementById('btnMarketRates');
+      if (btnMkt) {
+        btnMkt.addEventListener('click', function () {
+          closeModal('toolsModal');
+          runDirectMarketRateUpdate();
+        });
+      }
 
-      // Pinpoint Location Pill, Re-calibrate GPS & Live Address Autocomplete Search (✏️ or tap location text)
-      document.getElementById('btnDetectLocation').addEventListener('click', function () {
-        detectExactLocation(true, true);
-      });
-      var recalBtn = document.getElementById('btnRecalibrateGps');
-      if (recalBtn) {
-        recalBtn.addEventListener('click', function () {
+      // Unified Smart GPS Refresh Button
+      var refreshGpsBtn = document.getElementById('btnRefreshGps') || document.getElementById('btnDetectLocation');
+      if (refreshGpsBtn) {
+        refreshGpsBtn.addEventListener('click', function () {
           detectExactLocation(true, true);
         });
       }
