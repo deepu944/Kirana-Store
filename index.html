@@ -10,6 +10,7 @@
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#065F46" />
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <style>
     :root {
       --bg: #F3F5F8;
@@ -123,6 +124,22 @@
       font-size: 0.7rem;
       font-weight: 700;
       white-space: nowrap;
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .live-sync {
@@ -1571,6 +1588,160 @@
       min-width: 150px;
     }
 
+    .scanner-upload-btn {
+      height: 34px;
+      padding: 0 11px;
+      font-size: 12px;
+      background: #EFF6FF;
+      border-color: #93C5FD;
+      color: #1D4ED8;
+    }
+
+    .scanner-upload-btn:hover {
+      background: #DBEAFE;
+    }
+
+    .ocr-panel {
+      border: 1.5px solid #6EE7B7;
+      background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%);
+      border-radius: 9px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .full-packet-panel {
+      margin-top: 10px;
+      border: 1.5px solid #6EE7B7;
+      background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%);
+      border-radius: 9px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .full-packet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .full-packet-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #065F46;
+      letter-spacing: -0.01em;
+    }
+
+    .full-packet-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #047857;
+    }
+
+    .ocr-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .ocr-action-btn {
+      height: 36px;
+      padding: 0 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 7px;
+      border: 1px solid #059669;
+      background: #FFFFFF;
+      color: #065F46;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background-color 130ms ease, border-color 130ms ease;
+    }
+
+    .ocr-action-btn:hover {
+      background: #D1FAE5;
+      border-color: #047857;
+    }
+
+    .ocr-action-btn.primary-scan {
+      background: #065F46;
+      border-color: #065F46;
+      color: #FFFFFF;
+    }
+
+    .ocr-action-btn.primary-scan:hover {
+      background: #047857;
+      border-color: #047857;
+    }
+
+    .ocr-action-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .ocr-preview-row {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding-top: 6px;
+      border-top: 1px solid #D1FAE5;
+    }
+
+    .ocr-preview-row.visible {
+      display: flex;
+    }
+
+    .ocr-thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #A7F3D0;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .ocr-status-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ocr-progress-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #065F46;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ocr-progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: #D1FAE5;
+      overflow: hidden;
+    }
+
+    .ocr-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: #059669;
+      transition: width 150ms ease;
+    }
+
     .scanner-manual-row {
       display: flex;
       gap: 6px;
@@ -1744,6 +1915,10 @@
         font-size: 10px;
         padding: 2px 6px;
         flex-shrink: 0;
+      }
+      .version-badge {
+        font-size: 10px;
+        padding: 2px 5px;
       }
       #syncStatusIndicator {
         display: inline-flex;
@@ -1977,6 +2152,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <h1 class="brand-title">🛒 KiranaBill Ration</h1>
+        <span class="version-badge" id="appVersionBadge">v1.0.7</span>
         <span class="offline-tag">✅ Offline Ready</span>
         <span class="live-sync" id="syncStatusIndicator">
           <span class="live-dot" id="syncStatusDot"></span>
@@ -2198,6 +2374,27 @@
       </div>
       <form id="addItemForm" class="form-grid">
         <input type="hidden" id="newItemBarcode" />
+        <div class="ocr-panel" id="ocrPacketPanel">
+          <div class="full-packet-head">
+            <span class="full-packet-title">📸 Full Packet Photo Scan (1-Click Auto-Fill)</span>
+            <span class="full-packet-sub">Barcode + Name + Weight + MRP + Batch + Mfg/Exp</span>
+          </div>
+          <div class="ocr-btn-row">
+            <button type="button" class="ocr-action-btn primary-scan" id="btnCapturePacketLabel">📷 Click Full Packet Photo</button>
+            <button type="button" class="ocr-action-btn" id="btnUploadPacketPhoto">🖼️ Upload Full Packet Image</button>
+          </div>
+          <input type="file" id="ocrCaptureFileInput" accept="image/*" capture="environment" style="display:none;" />
+          <input type="file" id="ocrUploadFileInput" accept="image/*" style="display:none;" />
+          <div class="ocr-preview-row" id="ocrPreviewRow">
+            <img id="ocrPreviewImg" class="ocr-thumb" alt="Packet preview" />
+            <div class="ocr-status-col">
+              <div class="ocr-progress-text" id="ocrProgressText">Ready</div>
+              <div class="ocr-progress-track">
+                <div class="ocr-progress-fill" id="ocrProgressFill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="scanned-barcode-chip" id="scannedBarcodeBadge">
           <span id="scannedBarcodeText">Barcode: —</span>
           <button type="button" id="btnClearScannedBarcode" style="border:none; background:transparent; color:#065F46; cursor:pointer; font-weight:800;" aria-label="Clear barcode">✕</button>
@@ -2289,7 +2486,30 @@
       </div>
       <div class="scanner-toolbar">
         <button type="button" class="btn torch-btn" id="btnToggleTorch">🔦 Flashlight: Off</button>
+        <button type="button" class="btn scanner-upload-btn" id="btnUploadBarcodeImage">🖼️ Upload Barcode Image</button>
+        <input type="file" id="barcodeImageFileInput" accept="image/*" style="display:none;" />
         <span class="scanner-status-text" id="scannerStatusText">Point camera at product Barcode or GS1 QR</span>
+      </div>
+      <div class="full-packet-panel" id="scannerFullPacketPanel">
+        <div class="full-packet-head">
+          <span class="full-packet-title">📸 Full Packet Photo Scan (1-Click Auto-Fill)</span>
+          <span class="full-packet-sub">Reads Barcode + Full Label in 1 Photo</span>
+        </div>
+        <div class="ocr-btn-row">
+          <button type="button" class="ocr-action-btn primary-scan" id="btnScannerFullPacketCapture">📷 Click Full Packet Photo</button>
+          <button type="button" class="ocr-action-btn" id="btnScannerFullPacketUpload">🖼️ Upload Full Packet Image</button>
+        </div>
+        <input type="file" id="scannerFullPacketCaptureInput" accept="image/*" capture="environment" style="display:none;" />
+        <input type="file" id="scannerFullPacketUploadInput" accept="image/*" style="display:none;" />
+        <div class="ocr-preview-row" id="scannerFullPacketProgressRow">
+          <img id="scannerFullPacketPreviewImg" class="ocr-thumb" alt="Full packet preview" />
+          <div class="ocr-status-col">
+            <div class="ocr-progress-text" id="scannerFullPacketProgressText">Ready</div>
+            <div class="ocr-progress-track">
+              <div class="ocr-progress-fill" id="scannerFullPacketProgressFill"></div>
+            </div>
+          </div>
+        </div>
       </div>
       <form class="scanner-manual-row" id="manualBarcodeForm" autocomplete="off">
         <input type="text" id="manualBarcodeInput" placeholder="Or enter Barcode / paste GS1 QR string..." autocomplete="off" />
@@ -2374,9 +2594,12 @@
     /* =========================================================================
        1. CONSTANTS, UNIT MULTIPLIERS & STORAGE KEYS
        ========================================================================= */
+    const APP_VERSION = '1.0.7';
+    const DB_VERSION = '2026-12-11-FINAL-V5';
+    var APP_VERSION_KEY = 'kirana_app_version';
     var STORAGE_KEY = 'kiranabill_ration_v2026_v2';
     var DB_VERSION_KEY = 'kiranabill_db_version';
-    var CURRENT_DB_VERSION = '2026-12-11-FINAL-V5';
+    var CURRENT_DB_VERSION = DB_VERSION;
 
     var CATEGORIES = [
       { id: 'ALL', label: 'All Items' },
@@ -3114,22 +3337,27 @@
     var isUpdatingRates = false;
     var clearCartArmed = false;
     var toastTimer = null;
+    var appNeedsVersionUpgrade = false;
 
     function loadState() {
       try {
+        var storedAppVer = localStorage.getItem(APP_VERSION_KEY);
         var storedDbVer = localStorage.getItem(DB_VERSION_KEY);
-        var needsDbMigration = storedDbVer !== CURRENT_DB_VERSION;
+        if (storedAppVer !== APP_VERSION) {
+          appNeedsVersionUpgrade = true;
+        }
+        var needsDbMigration = (storedDbVer !== DB_VERSION) || appNeedsVersionUpgrade;
         var raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           if (needsDbMigration) {
-            localStorage.setItem(DB_VERSION_KEY, CURRENT_DB_VERSION);
+            localStorage.setItem(DB_VERSION_KEY, DB_VERSION);
           }
           return;
         }
         var saved = JSON.parse(raw);
         if (!saved || typeof saved !== 'object') {
           if (needsDbMigration) {
-            localStorage.setItem(DB_VERSION_KEY, CURRENT_DB_VERSION);
+            localStorage.setItem(DB_VERSION_KEY, DB_VERSION);
           }
           return;
         }
@@ -3165,7 +3393,7 @@
           state.goiSynced = false;
           state.lastSyncTime = null;
           saveState();
-          localStorage.setItem(DB_VERSION_KEY, CURRENT_DB_VERSION);
+          localStorage.setItem(DB_VERSION_KEY, DB_VERSION);
         } else {
           if (typeof saved.marketIndexPct === 'number') state.marketIndexPct = saved.marketIndexPct;
           state.seasonalRatesApplied = !!saved.seasonalRatesApplied;
@@ -3173,6 +3401,37 @@
           if (saved.rateChangeFlags && typeof saved.rateChangeFlags === 'object') state.rateChangeFlags = saved.rateChangeFlags;
           if (saved.lastSyncTime) state.lastSyncTime = saved.lastSyncTime;
           if (saved.priceOverrides && typeof saved.priceOverrides === 'object') state.priceOverrides = saved.priceOverrides;
+        }
+      } catch (e) {
+        // Silent fallback
+      }
+    }
+
+    function applyAppVersionUpdateAndCacheBust() {
+      var badge = document.getElementById('appVersionBadge');
+      if (badge) badge.textContent = 'v' + APP_VERSION;
+      try {
+        var storedAppVer = localStorage.getItem(APP_VERSION_KEY);
+        if (storedAppVer !== APP_VERSION) {
+          if (typeof caches !== 'undefined' && caches && typeof caches.keys === 'function') {
+            caches.keys().then(function (keys) {
+              if (!Array.isArray(keys)) return;
+              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            }).catch(function () {});
+          }
+          if (typeof navigator !== 'undefined' && navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              if (!Array.isArray(regs)) return;
+              regs.forEach(function (reg) {
+                if (reg && typeof reg.update === 'function') {
+                  reg.update().catch(function () {});
+                }
+              });
+            }).catch(function () {});
+          }
+          localStorage.setItem(APP_VERSION_KEY, APP_VERSION);
+          localStorage.setItem(DB_VERSION_KEY, DB_VERSION);
+          showToast('App updated to v' + APP_VERSION + '!', true);
         }
       } catch (e) {
         // Silent fallback
@@ -6118,6 +6377,82 @@
       '8901058000123': 's65'  // Nescafe Classic Coffee 90g
     };
 
+    // Indian GS1 Company Prefix Dictionary (890...) for offline Brand auto-fill
+    var INDIAN_GS1_BRAND_PREFIXES = {
+      '8906016': 'Continental Coffee / CCL Products',
+      '8901058': 'Nestle',
+      '8901030': 'HUL',
+      '8901725': 'ITC',
+      '8901262': 'Amul',
+      '8901491': 'Britannia',
+      '8904063': 'Patanjali',
+      '8901719': 'Parle',
+      '8901526': 'Dabur',
+      '8901396': 'Marico',
+      '8901138': 'Tata Consumer',
+      '8904043': 'Tata Consumer',
+      '8901063': 'Britannia',
+      '8901314': 'Colgate-Palmolive',
+      '8901023': 'Godrej',
+      '8901425': 'Haldiram',
+      '8901764': 'PepsiCo',
+      '8901777': 'Coca-Cola',
+      '8901233': 'Cadbury / Mondelez',
+      '8901430': 'Mother Dairy',
+      '8902979': 'MDH',
+      '8901786': 'Everest'
+    };
+
+    function lookupIndianGs1BrandByBarcode(barcodeCode) {
+      var digits = String(barcodeCode || '').replace(/\D/g, '');
+      if (digits.length === 14 && digits.charAt(0) === '0') {
+        digits = digits.slice(1);
+      }
+      if (digits.indexOf('890') !== 0) return '';
+      for (var len = Math.min(9, digits.length); len >= 6; len--) {
+        var prefix = digits.slice(0, len);
+        if (INDIAN_GS1_BRAND_PREFIXES[prefix]) {
+          return INDIAN_GS1_BRAND_PREFIXES[prefix];
+        }
+      }
+      return '';
+    }
+
+    function generateHindiHinglishTags(productName, brandName) {
+      var hay = (String(brandName || '') + ' ' + String(productName || '')).toLowerCase();
+      var tags = [];
+      var rules = [
+        [/coffee|espresso|cappuccino|bru|nescafe|continental/, 'कॉफी coffee'],
+        [/chaay|chai|tea|red label|taj mahal|tata tea|wagh bakri/, 'चाय टी chai patti'],
+        [/premix|instant tea/, 'प्रीमिक्स premix'],
+        [/milk|dairy|taaza|shakti|milkshake/, 'दूध doodh milk'],
+        [/atta|flour|chakki/, 'आटा atta gehu'],
+        [/rice|basmati|poha/, 'चावल chawal rice'],
+        [/dal|daal|lentil|moong|toor|arhar|masoor|urad|rajma|chana/, 'दाल daal pulses'],
+        [/oil|mustard|sunflower|soyabean|groundnut/, 'तेल tel cooking oil'],
+        [/ghee/, 'घी desi ghee'],
+        [/butter/, 'मक्खन makhan butter'],
+        [/paneer/, 'पनीर paneer'],
+        [/biscuit|cookie|rusk/, 'बिस्कुट biscuit'],
+        [/chips|namkeen|bhujia|kurkure|snack/, 'नमकीन चिप्स snacks'],
+        [/noodle|maggi|yippee|pasta/, 'नूडल्स maggi pasta'],
+        [/chocolate|cadbury|dairy milk|kitkat/, 'चॉकलेट chocolate'],
+        [/soap|beauty bar/, 'साबुन sabun soap'],
+        [/detergent|surf|ariel|tide|wheel/, 'सर्फ detergent washing powder'],
+        [/toothpaste|colgate|pepsodent|close up/, 'टूथपेस्ट manjan toothpaste'],
+        [/salt|namak/, 'नमक namak salt'],
+        [/sugar|cheeni/, 'चीनी cheeni sugar'],
+        [/masala|spice|haldi|turmeric|mirch|jeera|dhaniya|cardamom|elaichi|ginger|adrak/, 'मसाला masala spices'],
+        [/juice|cola|pepsi|sprite|frooti|maaza|soda|drink/, 'कोल्ड ड्रिंक cold drink juice'],
+        [/sauce|ketchup|jam|pickle|achaar/, 'सॉस चटनी ketchup jam'],
+        [/diaper|baby|cerelac/, 'बेबी केयर diaper baby']
+      ];
+      for (var i = 0; i < rules.length; i++) {
+        if (rules[i][0].test(hay)) tags.push(rules[i][1]);
+      }
+      return tags.join(' ').trim();
+    }
+
     var scannerHtml5Instance = null;
     var scannerTorchOn = false;
     var scannerBusy = false;
@@ -6441,7 +6776,7 @@
       if (/(detergent|dishwash|cleaner|toilet|floor|antiseptic|scrubber|scrub|mosquito|cleaning|laundry)/.test(hay)) {
         return { id: 'cleaning', label: '🧽 Cleaning सफाई', isDynamic: false };
       }
-      if (/(spice|masala|turmeric|haldi|mirch|jeera|salt|sugar|tea|chai|coffee|honey)/.test(hay)) {
+      if (/(spice|masala|turmeric|haldi|mirch|jeera|salt|sugar|tea|chai|chaay|premix|coffee|honey)/.test(hay)) {
         return { id: 'spices', label: '🧂 Spices & Tea', isDynamic: false };
       }
 
@@ -6502,35 +6837,132 @@
           var pName = cleanAddressSegment(p.product_name || p.product_name_en || p.generic_name || '');
           var pBrand = cleanAddressSegment((p.brands || '').split(',')[0] || '');
           if (!pName && !pBrand) return null;
-          var fullTitle = (pBrand && pName.toLowerCase().indexOf(pBrand.toLowerCase()) === -1)
-            ? (pBrand + ' ' + pName)
-            : (pName || pBrand);
-          var qtyText = cleanAddressSegment(p.quantity || '');
-          if (qtyText && fullTitle.toLowerCase().indexOf(qtyText.toLowerCase()) === -1) {
-            fullTitle += ' ' + qtyText;
-          }
-          var unitMeta = extractUnitAndWeight(qtyText || fullTitle);
-          var catMeta = mapOpenFoodFactsCategory(p.categories_tags, fullTitle);
-          var catalogHint = matchBuiltInCatalogByKeywords(pName, pBrand);
-          var useHintCat = catalogHint && !catMeta.isDynamic;
           return {
-            name: fullTitle,
-            brand: pBrand || (catalogHint ? catalogHint.brand : 'Loose / Kirana'),
-            category: useHintCat ? catalogHint.category : catMeta.id,
-            categoryLabel: useHintCat ? '' : catMeta.label,
-            unitType: (catalogHint && !qtyText) ? catalogHint.unitType : unitMeta.unitType,
-            defaultUnit: (catalogHint && !qtyText) ? catalogHint.defaultUnit : unitMeta.defaultUnit,
-            mrp: catalogHint ? catalogHint.mrp : 0,
-            buyingPrice: catalogHint ? catalogHint.shopRate : 0,
-            hindi: catalogHint ? catalogHint.hindi : ''
+            source: 'openfoodfacts',
+            name: pName,
+            brand: pBrand,
+            quantity: cleanAddressSegment(p.quantity || ''),
+            tags: Array.isArray(p.categories_tags) ? p.categories_tags : []
           };
         })
         .catch(function () { return null; });
     }
 
+    function lookupUpcItemDbProduct(barcodeCode) {
+      if (!barcodeCode || typeof navigator === 'undefined' || !navigator.onLine) {
+        return Promise.resolve(null);
+      }
+      var url = 'https://api.upcitemdb.com/prod/trial/lookup?upc=' + encodeURIComponent(barcodeCode);
+      return fetchJsonWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 4500)
+        .then(function (data) {
+          if (!data || !Array.isArray(data.items) || !data.items.length) return null;
+          var item = data.items[0];
+          var title = cleanAddressSegment(item.title || item.description || '');
+          var brand = cleanAddressSegment(item.brand || '');
+          if (!title && !brand) return null;
+          var qty = cleanAddressSegment(item.size || item.weight || '');
+          var catTags = item.category ? [String(item.category)] : [];
+          return {
+            source: 'upcitemdb',
+            name: title,
+            brand: brand,
+            quantity: qty,
+            tags: catTags
+          };
+        })
+        .catch(function () { return null; });
+    }
+
+    function lookupCombinedBarcodeApis(barcodeCode) {
+      var gs1Brand = lookupIndianGs1BrandByBarcode(barcodeCode);
+      if (!barcodeCode || typeof navigator === 'undefined' || !navigator.onLine) {
+        return Promise.resolve(gs1Brand ? {
+          name: '',
+          brand: gs1Brand,
+          category: 'spices',
+          categoryLabel: '',
+          unitType: 'pack',
+          defaultUnit: '1 pc/pack',
+          mrp: 0,
+          buyingPrice: 0,
+          hindi: '',
+          source: 'gs1'
+        } : null);
+      }
+
+      return Promise.all([
+        lookupOpenFoodFactsProduct(barcodeCode).catch(function () { return null; }),
+        lookupUpcItemDbProduct(barcodeCode).catch(function () { return null; })
+      ]).then(function (results) {
+        var offRes = results[0];
+        var upcRes = results[1];
+        if (!offRes && !upcRes) {
+          return gs1Brand ? {
+            name: '',
+            brand: gs1Brand,
+            category: 'spices',
+            categoryLabel: '',
+            unitType: 'pack',
+            defaultUnit: '1 pc/pack',
+            mrp: 0,
+            buyingPrice: 0,
+            hindi: '',
+            source: 'gs1'
+          } : null;
+        }
+
+        var rawName = (offRes && offRes.name) || (upcRes && upcRes.name) || '';
+        var rawBrand = (offRes && offRes.brand) || (upcRes && upcRes.brand) || gs1Brand || '';
+        var qtyText = (offRes && offRes.quantity) || (upcRes && upcRes.quantity) || '';
+        var allTags = []
+          .concat(offRes && offRes.tags ? offRes.tags : [])
+          .concat(upcRes && upcRes.tags ? upcRes.tags : []);
+
+        var fullTitle = (rawBrand && rawName && rawName.toLowerCase().indexOf(rawBrand.toLowerCase().split('/')[0].trim()) === -1)
+          ? (rawBrand.split('/')[0].trim() + ' ' + rawName)
+          : (rawName || rawBrand);
+
+        if (qtyText && fullTitle.toLowerCase().indexOf(qtyText.toLowerCase()) === -1) {
+          fullTitle += ' ' + qtyText;
+        }
+
+        var unitMeta = extractUnitAndWeight(qtyText || fullTitle);
+        var catMeta = mapOpenFoodFactsCategory(allTags, fullTitle);
+        var catalogHint = matchBuiltInCatalogByKeywords(rawName, rawBrand);
+        var brandRoot = rawBrand ? rawBrand.split('/')[0].trim().toLowerCase() : '';
+        var hintMatchesBrand = !!(catalogHint && (
+          !brandRoot ||
+          catalogHint.brand.toLowerCase().indexOf(brandRoot) !== -1 ||
+          brandRoot.indexOf(catalogHint.brand.toLowerCase()) !== -1
+        ));
+        var validHint = hintMatchesBrand ? catalogHint : null;
+        var useHintCat = validHint && !catMeta.isDynamic;
+        var resolvedBrand = rawBrand || (validHint ? validHint.brand : '') || gs1Brand || 'Loose / Kirana';
+        var resolvedHindi = (validHint && validHint.hindi) ? validHint.hindi : generateHindiHinglishTags(fullTitle, resolvedBrand);
+
+        return {
+          source: offRes && upcRes ? 'openfoodfacts+upcitemdb' : (offRes ? 'openfoodfacts' : 'upcitemdb'),
+          name: fullTitle,
+          brand: resolvedBrand,
+          category: useHintCat ? validHint.category : catMeta.id,
+          categoryLabel: useHintCat ? '' : catMeta.label,
+          unitType: (validHint && !qtyText) ? validHint.unitType : unitMeta.unitType,
+          defaultUnit: (validHint && !qtyText) ? validHint.defaultUnit : unitMeta.defaultUnit,
+          mrp: validHint ? validHint.mrp : 0,
+          buyingPrice: validHint ? validHint.shopRate : 0,
+          hindi: resolvedHindi
+        };
+      });
+    }
+
     function openAddItemWithPrefill(prefillData) {
       var form = document.getElementById('addItemForm');
       if (form) form.reset();
+
+      var ocrRow = document.getElementById('ocrPreviewRow');
+      if (ocrRow && (!prefillData || !prefillData.keepOcrPreview)) ocrRow.classList.remove('visible');
+      var ocrFill = document.getElementById('ocrProgressFill');
+      if (ocrFill && (!prefillData || !prefillData.keepOcrPreview)) ocrFill.style.width = '0%';
 
       var data = prefillData || {};
       var barcodeVal = data.barcode || '';
@@ -6616,11 +7048,15 @@
 
       if (cachedRecord) {
         var ensuredCacheCat = ensureCategoryExists(cachedRecord.category || 'spices', cachedRecord.categoryLabel || '');
+        var gs1BrandHint = lookupIndianGs1BrandByBarcode(primaryCode);
+        var resolvedCachedBrand = (cachedRecord.brand && cachedRecord.brand !== 'Loose / Kirana')
+          ? cachedRecord.brand
+          : (gs1BrandHint || cachedRecord.brand || 'Loose / Kirana');
         var prefillFromCache = {
           barcode: primaryCode,
           name: cachedRecord.name,
-          hindi: cachedRecord.hindi || '',
-          brand: cachedRecord.brand || 'Loose / Kirana',
+          hindi: cachedRecord.hindi || generateHindiHinglishTags(cachedRecord.name, resolvedCachedBrand),
+          brand: resolvedCachedBrand,
           category: ensuredCacheCat.category.id,
           categoryLabel: ensuredCacheCat.category.label,
           unitType: cachedRecord.unitType || 'pack',
@@ -6668,34 +7104,891 @@
         return Promise.resolve(prefillFromBuiltin);
       }
 
-      // 3. Query OpenFoodFacts API when online, auto-creating any new Indian grocery category
+      // 3. Query OpenFoodFacts + UPCitemdb in parallel + Indian GS1 890 prefix fallback
       var offCode = parsed.ean13 || parsed.gtin || primaryCode;
-      return lookupOpenFoodFactsProduct(offCode).then(function (offData) {
-        var catId = (offData && offData.category) ? offData.category : 'spices';
-        var catLbl = (offData && offData.categoryLabel) ? offData.categoryLabel : '';
+      return lookupCombinedBarcodeApis(offCode).then(function (apiData) {
+        var catId = (apiData && apiData.category) ? apiData.category : 'spices';
+        var catLbl = (apiData && apiData.categoryLabel) ? apiData.categoryLabel : '';
         var catInfo = ensureCategoryExists(catId, catLbl);
+        var gs1FallbackBrand = lookupIndianGs1BrandByBarcode(offCode) || lookupIndianGs1BrandByBarcode(primaryCode);
+        var resolvedBrand = (apiData && apiData.brand) ? apiData.brand : (gs1FallbackBrand || 'Loose / Kirana');
+        var resolvedName = (apiData && apiData.name)
+          ? apiData.name
+          : (gs1FallbackBrand ? (gs1FallbackBrand.split('/')[0].trim() + ' Product (' + primaryCode.slice(-5) + ')') : ('Scanned Item (' + primaryCode.slice(-6) + ')'));
+        var resolvedHindi = (apiData && apiData.hindi) ? apiData.hindi : generateHindiHinglishTags(resolvedName, resolvedBrand);
         var finalPrefill = {
           barcode: primaryCode,
-          name: (offData && offData.name) ? offData.name : ('Scanned Item (' + primaryCode.slice(-6) + ')'),
-          hindi: (offData && offData.hindi) ? offData.hindi : '',
-          brand: (offData && offData.brand) ? offData.brand : 'Loose / Kirana',
+          name: resolvedName,
+          hindi: resolvedHindi,
+          brand: resolvedBrand,
           category: catInfo.category.id,
           categoryLabel: catInfo.category.label,
-          unitType: (offData && offData.unitType) ? offData.unitType : 'pack',
-          defaultUnit: (offData && offData.defaultUnit) ? offData.defaultUnit : '1 pc/pack',
-          mrp: (offData && offData.mrp > 0) ? offData.mrp : '',
-          buyingPrice: (offData && offData.buyingPrice > 0) ? offData.buyingPrice : '',
+          unitType: (apiData && apiData.unitType) ? apiData.unitType : 'pack',
+          defaultUnit: (apiData && apiData.defaultUnit) ? apiData.defaultUnit : '1 pc/pack',
+          mrp: (apiData && apiData.mrp > 0) ? apiData.mrp : '',
+          buyingPrice: (apiData && apiData.buyingPrice > 0) ? apiData.buyingPrice : '',
           mfgDate: parsed.mfgDate || '',
           expDate: parsed.expDate || '',
           batchNo: parsed.batchNo || ''
         };
         saveToCustomBarcodeCatalog(primaryCode, finalPrefill);
         openAddItemWithPrefill(finalPrefill);
-        var toastMsg = offData
+        var hasOnlineProduct = !!(apiData && apiData.name);
+        var toastMsg = hasOnlineProduct
           ? ('🌐 ' + finalPrefill.name + (catInfo.created ? (' · Created "' + stripCategoryEmoji(catInfo.category.label) + '"') : ''))
-          : ('📷 Scanned ' + primaryCode + ' — enter Buying Price');
-        showToast(toastMsg, !!offData);
+          : (gs1FallbackBrand ? ('🏷️ Detected brand: ' + resolvedBrand + ' — enter Buying Price') : ('📷 Scanned ' + primaryCode + ' — enter Buying Price'));
+        showToast(toastMsg, hasOnlineProduct);
         return finalPrefill;
+      });
+    }
+
+    var ocrMonthMap = {
+      JAN: 1, JANUARY: 1,
+      FEB: 2, FEBRUARY: 2,
+      MAR: 3, MARCH: 3,
+      APR: 4, APRIL: 4,
+      MAY: 5,
+      JUN: 6, JUNE: 6,
+      JUL: 7, JULY: 7,
+      AUG: 8, AUGUST: 8,
+      SEP: 9, SEPT: 9, SEPTEMBER: 9,
+      OCT: 10, OCTOBER: 10,
+      NOV: 11, NOVEMBER: 11,
+      DEC: 12, DECEMBER: 12
+    };
+
+    function parseIndianLabelDate(rawStr, isExpiry) {
+      var s = String(rawStr || '').toUpperCase().replace(/\s+/g, ' ').trim();
+      if (!s) return '';
+
+      // 1. DD MMM YYYY or DD.MMM.YYYY or DD-MMM-YYYY (e.g., 10OCT.2026, 09APR.2027, 10 OCT 2026)
+      var dmyWord = s.match(/(\d{1,2})\s*[\.\-\/\s]*([A-Z]{3,9})\s*[\.\-\/,\s]*(\d{2,4})/);
+      if (dmyWord && ocrMonthMap[dmyWord[2]]) {
+        var day = parseInt(dmyWord[1], 10);
+        var mon = ocrMonthMap[dmyWord[2]];
+        var yrRaw = dmyWord[3];
+        var yr = yrRaw.length === 2 ? (2000 + parseInt(yrRaw, 10)) : parseInt(yrRaw, 10);
+        var maxD = new Date(yr, mon, 0).getDate();
+        if (day >= 1 && day <= maxD && yr >= 2000 && yr <= 2099) {
+          return String(yr) + '-' + (mon < 10 ? '0' + mon : String(mon)) + '-' + (day < 10 ? '0' + day : String(day));
+        }
+      }
+
+      // 2. DD/MM/YYYY or DD-MM-YYYY or DD.MM.YYYY
+      var dmyNum = s.match(/(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(\d{2,4})/);
+      if (dmyNum) {
+        var d2 = parseInt(dmyNum[1], 10);
+        var m2 = parseInt(dmyNum[2], 10);
+        var y2Raw = dmyNum[3];
+        var y2 = y2Raw.length === 2 ? (2000 + parseInt(y2Raw, 10)) : parseInt(y2Raw, 10);
+        if (m2 >= 1 && m2 <= 12 && y2 >= 2000 && y2 <= 2099) {
+          var maxD2 = new Date(y2, m2, 0).getDate();
+          if (d2 >= 1 && d2 <= maxD2) {
+            return String(y2) + '-' + (m2 < 10 ? '0' + m2 : String(m2)) + '-' + (d2 < 10 ? '0' + d2 : String(d2));
+          }
+        }
+      }
+
+      // 3. MMM YYYY / MMM.YYYY / MMM-YYYY (e.g., OCT 2026, APR.2027)
+      var myWord = s.match(/\b([A-Z]{3,9})\s*[\.\-\/,\s]*(\d{2,4})\b/);
+      if (myWord && ocrMonthMap[myWord[1]]) {
+        var m3 = ocrMonthMap[myWord[1]];
+        var y3Raw = myWord[2];
+        var y3 = y3Raw.length === 2 ? (2000 + parseInt(y3Raw, 10)) : parseInt(y3Raw, 10);
+        if (y3 >= 2000 && y3 <= 2099) {
+          var d3 = isExpiry ? new Date(y3, m3, 0).getDate() : 1;
+          return String(y3) + '-' + (m3 < 10 ? '0' + m3 : String(m3)) + '-' + (d3 < 10 ? '0' + d3 : String(d3));
+        }
+      }
+
+      // 4. MM/YYYY or MM-YYYY or MM/YY (e.g., 10/2026, 04-2027)
+      var myNum = s.match(/\b(0?[1-9]|1[0-2])\s*[\/\-\.]\s*(\d{2,4})\b/);
+      if (myNum) {
+        var m4 = parseInt(myNum[1], 10);
+        var y4Raw = myNum[2];
+        var y4 = y4Raw.length === 2 ? (2000 + parseInt(y4Raw, 10)) : parseInt(y4Raw, 10);
+        if (y4 >= 2000 && y4 <= 2099) {
+          var d4 = isExpiry ? new Date(y4, m4, 0).getDate() : 1;
+          return String(y4) + '-' + (m4 < 10 ? '0' + m4 : String(m4)) + '-' + (d4 < 10 ? '0' + d4 : String(d4));
+        }
+      }
+
+      return '';
+    }
+
+    function addMonthsToYMD(ymd, monthsToAdd) {
+      var d = parseLocalDateYMD(ymd);
+      if (!d || isNaN(d.getTime())) return '';
+      var target = new Date(d.getFullYear(), d.getMonth() + monthsToAdd, d.getDate());
+      var m = target.getMonth() + 1;
+      var day = target.getDate();
+      return String(target.getFullYear()) + '-' + (m < 10 ? '0' + m : String(m)) + '-' + (day < 10 ? '0' + day : String(day));
+    }
+
+    function extractBarcodeFromOcrText(rawText) {
+      var text = String(rawText || '');
+      var compact = text.replace(/(\d)\s+(?=\d)/g, '$1');
+      var indianEan = compact.match(/\b(0?890\d{10})\b/);
+      if (indianEan) {
+        var code = indianEan[1];
+        return code.length === 14 && code.charAt(0) === '0' ? code.slice(1) : code;
+      }
+      var anyEan13 = compact.match(/\b(\d{13})\b/);
+      if (anyEan13) return anyEan13[1];
+      return '';
+    }
+
+    function parsePacketLabelOcrText(rawText, existingBarcode) {
+      var text = String(rawText || '').replace(/\r/g, '\n');
+      var lines = text.split('\n').map(function (l) { return cleanAddressSegment(l); }).filter(Boolean);
+      var detectedBarcode = String(existingBarcode || '').trim() || extractBarcodeFromOcrText(text);
+
+      // 1. Printed MRP (MRP / Max. Retail Price / ₹ / Rs.)
+      var mrpVal = 0;
+      var mrpRegexes = [
+        /(?:M\.?\s*R\.?\s*P\.?|MAX\.?\s*RETAIL\s*PRICE)\s*(?:\(?\s*INCL(?:USIVE)?\.?\s*OF\s*ALL\s*TAXES\s*\)?)?\s*[:=\-\s₹RsINR.]*([0-9]{1,5}(?:\.[0-9]{1,2})?)/i,
+        /(?:₹|Rs\.?|INR)\s*([0-9]{1,5}(?:\.[0-9]{1,2})?)/i
+      ];
+      for (var r = 0; r < mrpRegexes.length; r++) {
+        var mMatch = text.match(mrpRegexes[r]);
+        if (mMatch) {
+          var parsedMrp = parseFloat(mMatch[1]);
+          if (!isNaN(parsedMrp) && parsedMrp >= 1 && parsedMrp <= 25000) {
+            mrpVal = Math.round(parsedMrp * 100) / 100;
+            break;
+          }
+        }
+      }
+
+      // 2. Net Weight / Pack Size & Unit Type
+      var weightMatch = text.match(/(?:NET\s*(?:WT|WEIGHT|QTY|QUANTITY|CONTENT)\s*[:.\-]?\s*)(\d+(?:\.\d+)?\s*(?:KG|KGS|GMS?|GRAMS?|G|ML|L|LTR|LITRE?S?|PCS?|PACKS?))/i)
+        || text.match(/\b(\d+(?:\.\d+)?\s*(?:KG|KGS|GMS?|GRAMS?|ML|LTR|LITRE?S?))\b/i)
+        || text.match(/\b(\d+(?:\.\d+)?\s*(?:G|L))\b/i);
+      var unitMeta = weightMatch ? extractUnitAndWeight(weightMatch[1]) : { unitType: '', defaultUnit: '' };
+
+      // 3. Batch / Lot Number
+      var batchNo = '';
+      var batchM = text.match(/(?:BATCH\s*(?:NO\.?|#|NUMBER)?|LOT\s*(?:NO\.?|#|NUMBER)?|B\.?\s*NO\.?)\s*[:.\-\s]+([A-Z0-9][A-Z0-9\-\/]{1,20})/i);
+      if (batchM && batchM[1]) {
+        batchNo = batchM[1].replace(/[.,;]+$/, '').trim().slice(0, 32);
+      }
+
+      // 4. Mfg Date & Expiry Date
+      var mfgDate = '';
+      var mfgM = text.match(/(?:MFG\.?|MFD\.?|PKD\.?|PACKED|MANUFACTURED)\s*(?:ON|DT\.?|DATE)?\s*[:.\-\s]*([^\n,;]{4,24})/i);
+      if (mfgM) {
+        mfgDate = parseIndianLabelDate(mfgM[1], false);
+      }
+
+      var expDate = '';
+      var expM = text.match(/(?:EXP\.?|EXPIRY|USE\s*BY|BEST\s*BEFORE)\s*(?:ON|DT\.?|DATE)?\s*[:.\-\s]*([^\n,;]{4,24})/i);
+      if (expM) {
+        expDate = parseIndianLabelDate(expM[1], true);
+      }
+      if (!expDate && mfgDate) {
+        var bbMonths = text.match(/BEST\s*BEFORE\s*(\d{1,2})\s*MONTHS?/i);
+        if (bbMonths) {
+          expDate = addMonthsToYMD(mfgDate, parseInt(bbMonths[1], 10));
+        }
+      }
+
+      // 5. Brand (Known Indian FMCG brands or GS1 prefix)
+      var knownBrands = [
+        'Continental Coffee', 'Chaay', 'Nescafe', 'Nestle', 'Bru', 'Wagh Bakri', 'Red Label', 'Taj Mahal',
+        'Tata Tea', 'Tata Salt', 'Tata Sampann', 'Tata', 'Brooke Bond', 'Amul', 'Mother Dairy',
+        'Aashirvaad', 'Fortune', 'Saffola', 'Dhara', 'Britannia', 'Parle', 'Haldiram', 'Patanjali',
+        'Dabur', 'Marico', 'Colgate', 'Dettol', 'Surf Excel', 'Ariel', 'Tide', 'Maggi', 'Yippee',
+        'Cadbury', 'Coca-Cola', 'Pepsi', 'MDH', 'Everest', 'Catch', 'Kissan', 'HUL', 'ITC'
+      ];
+      var detectedBrand = '';
+      var lowerFull = text.toLowerCase();
+      for (var b = 0; b < knownBrands.length; b++) {
+        if (lowerFull.indexOf(knownBrands[b].toLowerCase()) !== -1) {
+          detectedBrand = knownBrands[b];
+          break;
+        }
+      }
+      if (!detectedBrand && /\bcontinental\b/.test(lowerFull)) {
+        detectedBrand = /\bcoffee\b/.test(lowerFull) ? 'Continental Coffee' : 'Continental';
+      }
+      if (detectedBarcode) {
+        var gs1Brand = lookupIndianGs1BrandByBarcode(detectedBarcode);
+        if (gs1Brand) {
+          if (!detectedBrand) {
+            detectedBrand = gs1Brand;
+          } else if (detectedBrand === 'Continental' && gs1Brand.indexOf('Continental Coffee') !== -1) {
+            detectedBrand = 'Continental Coffee';
+          }
+        }
+      }
+
+      // 6. Product Name extraction from prominent top non-boilerplate lines
+      var boilerplateRe = /^(M\.?R\.?P|MAX\.?\s*RETAIL|INCL(?:USIVE)?\.?\s*OF|BATCH|LOT|B\.?\s*NO|MFG|MFD|PKD|EXP|USE\s*BY|BEST\s*BEFORE|NET\s*WT|NET\s*WEIGHT|NET\s*QTY|INGREDIENTS|NUTRITION|FSSAI|LIC\.?\s*NO|CUSTOMER\s*CARE|MARKETED\s*BY|MANUFACTURED\s*BY|PACKED\s*BY|MADE\s*IN\s*INDIA|STORE\s*IN|100%\s*VEG|VEGETARIAN|WWW\.|HTTP|EMAIL|TOLL\s*FREE|\+91|\d{6,})/i;
+      var nameCandidates = [];
+      for (var li = 0; li < lines.length; li++) {
+        var ln = lines[li];
+        if (ln.length < 3 || ln.length > 56) continue;
+        if (boilerplateRe.test(ln)) continue;
+        if (!/[a-zA-Z]{3,}/.test(ln)) continue;
+        if (parseIndianLabelDate(ln, false) && ln.replace(/[^a-zA-Z]/g, '').length <= 4) continue;
+        nameCandidates.push(ln);
+        if (nameCandidates.length >= 2) break;
+      }
+      var productName = nameCandidates.join(' ').replace(/\s+/g, ' ').trim();
+      if (productName.length > 68) productName = productName.slice(0, 68).trim();
+      if (!productName && detectedBrand) productName = detectedBrand + ' Pack';
+
+      var hindiTags = generateHindiHinglishTags(productName + ' ' + text, detectedBrand);
+      // Prioritize title + brand for category classification before scanning full ingredients/label text
+      var titleCatMeta = mapOpenFoodFactsCategory([], (detectedBrand + ' ' + productName));
+      var catMeta = (titleCatMeta && (titleCatMeta.isDynamic || titleCatMeta.id !== 'spices' || /(tea|chai|chaay|coffee|masala|spice|premix|salt|sugar|honey)/.test((detectedBrand + ' ' + productName).toLowerCase())))
+        ? titleCatMeta
+        : mapOpenFoodFactsCategory([], (detectedBrand + ' ' + productName + ' ' + text));
+
+      return {
+        barcode: detectedBarcode,
+        name: productName,
+        brand: detectedBrand,
+        hindi: hindiTags,
+        category: catMeta.id,
+        categoryLabel: catMeta.label,
+        unitType: unitMeta.unitType,
+        defaultUnit: unitMeta.defaultUnit,
+        mrp: mrpVal,
+        mfgDate: mfgDate,
+        expDate: expDate,
+        batchNo: batchNo
+      };
+    }
+
+    function applyOcrResultToAddModal(ocrData) {
+      if (!ocrData) return;
+      var barcodeEl = document.getElementById('newItemBarcode');
+      var nameEl = document.getElementById('newItemName');
+      var hindiEl = document.getElementById('newItemHindi');
+      var brandEl = document.getElementById('newItemBrand');
+      var catEl = document.getElementById('newItemCategory');
+      var unitTypeEl = document.getElementById('newItemUnitType');
+      var mrpEl = document.getElementById('newItemMrp');
+      var mfgEl = document.getElementById('newItemMfgDate');
+      var expEl = document.getElementById('newItemExpDate');
+      var batchEl = document.getElementById('newItemBatchNo');
+      var shopEl = document.getElementById('newItemShop');
+
+      if (ocrData.barcode && !barcodeEl.value.trim()) {
+        barcodeEl.value = ocrData.barcode;
+        var badgeEl = document.getElementById('scannedBarcodeBadge');
+        var badgeTextEl = document.getElementById('scannedBarcodeText');
+        if (badgeTextEl) badgeTextEl.textContent = 'Barcode / GTIN: ' + ocrData.barcode;
+        if (badgeEl) badgeEl.classList.add('visible');
+      }
+
+      var curName = nameEl.value.trim();
+      var isGenericName = !curName || /^Scanned Item\s*\(/i.test(curName) || /Product\s*\(/i.test(curName);
+      if (ocrData.name && isGenericName) {
+        nameEl.value = ocrData.name;
+      }
+      if (ocrData.hindi && !hindiEl.value.trim()) {
+        hindiEl.value = ocrData.hindi;
+      }
+      if (ocrData.brand && (!brandEl.value.trim() || brandEl.value.trim() === 'Loose / Kirana')) {
+        brandEl.value = ocrData.brand;
+      }
+      if (ocrData.category && (catEl.value === 'spices' || !catEl.value)) {
+        var catRes = ensureCategoryExists(ocrData.category, ocrData.categoryLabel || '');
+        if (catRes && catRes.category) {
+          catEl.value = catRes.category.id;
+        }
+      }
+      if (ocrData.unitType) {
+        unitTypeEl.value = ocrData.unitType;
+        populateDefaultUnitDropdown(ocrData.unitType, ocrData.defaultUnit || '');
+      }
+      if (ocrData.mrp > 0) {
+        mrpEl.value = ocrData.mrp;
+      }
+      if (ocrData.mfgDate) mfgEl.value = ocrData.mfgDate;
+      if (ocrData.expDate) expEl.value = ocrData.expDate;
+      if (ocrData.batchNo) batchEl.value = ocrData.batchNo;
+
+      var optDetails = document.getElementById('addItemOptionalDetails');
+      if (optDetails && (mfgEl.value || expEl.value || batchEl.value)) {
+        optDetails.open = true;
+      }
+
+      setTimeout(function () {
+        if (shopEl) {
+          shopEl.focus();
+          if (typeof shopEl.select === 'function' && shopEl.value) shopEl.select();
+        }
+      }, 45);
+    }
+
+    function ensureTesseractScript() {
+      if (typeof Tesseract !== 'undefined') return Promise.resolve(true);
+      if (typeof navigator === 'undefined' || !navigator.onLine) return Promise.resolve(false);
+      return new Promise(function (resolve) {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.async = true;
+        var timer = setTimeout(function () { resolve(typeof Tesseract !== 'undefined'); }, 7000);
+        s.onload = function () { clearTimeout(timer); resolve(typeof Tesseract !== 'undefined'); };
+        s.onerror = function () { clearTimeout(timer); resolve(false); };
+        if (document.head) document.head.appendChild(s);
+        else resolve(false);
+      });
+    }
+
+    function loadPacketImageElement(file) {
+      if (!file || typeof Image === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+        return Promise.resolve(null);
+      }
+      return new Promise(function (resolve) {
+        try {
+          var objectUrl = URL.createObjectURL(file);
+          var img = new Image();
+          var done = false;
+          var timer = setTimeout(function () {
+            if (done) return;
+            done = true;
+            try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+            resolve(null);
+          }, 3500);
+          img.onload = function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            resolve({ img: img, objectUrl: objectUrl });
+          };
+          img.onerror = function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+            resolve(null);
+          };
+          img.src = objectUrl;
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function createRotatedCanvasImage(imgObj, angleDeg, preprocessForOcr) {
+      if (!imgObj || !imgObj.img || typeof document === 'undefined' || typeof document.createElement !== 'function') {
+        return Promise.resolve(null);
+      }
+      try {
+        var canvas = document.createElement('canvas');
+        if (!canvas || typeof canvas.getContext !== 'function') return Promise.resolve(null);
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return Promise.resolve(null);
+
+        var rawW = imgObj.img.naturalWidth || imgObj.img.width || 0;
+        var rawH = imgObj.img.naturalHeight || imgObj.img.height || 0;
+        if (!rawW || !rawH) return Promise.resolve(null);
+
+        var maxSide = 1600;
+        var scale = Math.min(1, maxSide / Math.max(rawW, rawH));
+        var w = Math.max(1, Math.round(rawW * scale));
+        var h = Math.max(1, Math.round(rawH * scale));
+
+        var rad = (angleDeg % 360) * Math.PI / 180;
+        var swap = (angleDeg === 90 || angleDeg === 270);
+        canvas.width = swap ? h : w;
+        canvas.height = swap ? w : h;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (preprocessForOcr && 'filter' in ctx) {
+          ctx.filter = 'grayscale(1) contrast(1.4)';
+        }
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(rad);
+        ctx.drawImage(imgObj.img, -w / 2, -h / 2, w, h);
+        ctx.restore();
+
+        if (typeof canvas.toBlob === 'function') {
+          return new Promise(function (resolve) {
+            canvas.toBlob(function (blob) {
+              if (!blob) {
+                resolve({ blob: null, canvas: canvas });
+                return;
+              }
+              var outFile = blob;
+              if (typeof File !== 'undefined') {
+                try {
+                  outFile = new File([blob], 'packet_' + angleDeg + '.jpg', { type: 'image/jpeg' });
+                } catch (e) {}
+              }
+              resolve({ blob: outFile, canvas: canvas });
+            }, 'image/jpeg', 0.92);
+          });
+        }
+        return Promise.resolve({ blob: null, canvas: canvas });
+      } catch (e) {
+        return Promise.resolve(null);
+      }
+    }
+
+    function decodeBarcodeWithHtml5AndNative(targetInput, formats) {
+      var nativePromise = Promise.resolve('');
+      if (typeof BarcodeDetector !== 'undefined' && targetInput) {
+        try {
+          var detector = new BarcodeDetector({
+            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code', 'data_matrix']
+          });
+          nativePromise = Promise.resolve(detector.detect(targetInput)).then(function (codes) {
+            return (Array.isArray(codes) && codes[0] && codes[0].rawValue) ? String(codes[0].rawValue).trim() : '';
+          }).catch(function () { return ''; });
+        } catch (e) {}
+      }
+
+      return nativePromise.then(function (nativeVal) {
+        if (nativeVal) return nativeVal;
+        if (typeof Html5Qrcode === 'undefined' || !targetInput) return '';
+        var fileQr = null;
+        try {
+          fileQr = new Html5Qrcode('barcodeReader', formats ? { formatsToSupport: formats, verbose: false } : false);
+          return Promise.resolve(fileQr.scanFile(targetInput, false)).then(function (decoded) {
+            try { fileQr.clear(); } catch (e) {}
+            return decoded ? String(decoded).trim() : '';
+          }).catch(function () {
+            try { fileQr.clear(); } catch (e) {}
+            return '';
+          });
+        } catch (err) {
+          if (fileQr) { try { fileQr.clear(); } catch (e) {} }
+          return '';
+        }
+      });
+    }
+
+    function extractBarcodeFromPacketImage(file, imgObj) {
+      return ensureHtml5QrcodeScript().then(function () {
+        var formats;
+        if (typeof Html5QrcodeSupportedFormats !== 'undefined') {
+          formats = [
+            Html5QrcodeSupportedFormats.QR_CODE,
+            Html5QrcodeSupportedFormats.DATA_MATRIX,
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.CODE_39,
+            Html5QrcodeSupportedFormats.ITF
+          ].filter(Boolean);
+        }
+
+        // Try 0° original file first, then rotated 90°, 180°, 270° offscreen canvases
+        return decodeBarcodeWithHtml5AndNative(file, formats).then(function (code0) {
+          if (code0) return code0;
+          if (!imgObj) return '';
+          var angles = [90, 180, 270];
+          var chain = Promise.resolve('');
+          angles.forEach(function (angle) {
+            chain = chain.then(function (found) {
+              if (found) return found;
+              return createRotatedCanvasImage(imgObj, angle, false).then(function (rotRes) {
+                var candidate = (rotRes && rotRes.blob) ? rotRes.blob : null;
+                if (!candidate && rotRes && rotRes.canvas && typeof BarcodeDetector !== 'undefined') {
+                  return decodeBarcodeWithHtml5AndNative(rotRes.canvas, formats);
+                }
+                if (!candidate) return '';
+                return decodeBarcodeWithHtml5AndNative(candidate, formats);
+              });
+            });
+          });
+          return chain;
+        });
+      });
+    }
+
+    function lookupBarcodeMetadataOnly(rawText) {
+      var parsed = parseGs1BarcodePayload(rawText);
+      var lookupKeys = normalizeBarcodeLookupKeys(parsed.ean13 || parsed.gtin || parsed.raw);
+      var primaryCode = lookupKeys[0] || String(rawText || '').trim();
+      if (!primaryCode) return Promise.resolve(null);
+
+      var customCatalog = loadCustomBarcodeCatalog();
+      var cachedRecord = null;
+      for (var k = 0; k < lookupKeys.length; k++) {
+        if (customCatalog[lookupKeys[k]]) {
+          cachedRecord = customCatalog[lookupKeys[k]];
+          break;
+        }
+      }
+      if (cachedRecord) {
+        var gs1BrandHint = lookupIndianGs1BrandByBarcode(primaryCode);
+        var resolvedCachedBrand = (cachedRecord.brand && cachedRecord.brand !== 'Loose / Kirana')
+          ? cachedRecord.brand
+          : (gs1BrandHint || cachedRecord.brand || 'Loose / Kirana');
+        return Promise.resolve({
+          barcode: primaryCode,
+          name: cachedRecord.name || '',
+          hindi: cachedRecord.hindi || '',
+          brand: resolvedCachedBrand,
+          category: cachedRecord.category || 'spices',
+          categoryLabel: cachedRecord.categoryLabel || '',
+          unitType: cachedRecord.unitType || '',
+          defaultUnit: cachedRecord.defaultUnit || '',
+          mrp: cachedRecord.mrp || 0,
+          buyingPrice: cachedRecord.buyingPrice || cachedRecord.shopRate || 0,
+          mfgDate: parsed.mfgDate || cachedRecord.mfgDate || '',
+          expDate: parsed.expDate || cachedRecord.expDate || '',
+          batchNo: parsed.batchNo || cachedRecord.batchNo || '',
+          source: 'cache'
+        });
+      }
+
+      var mappedItem = null;
+      for (var m = 0; m < lookupKeys.length; m++) {
+        var mappedId = BUILTIN_BARCODE_MAP[lookupKeys[m]];
+        if (mappedId) {
+          mappedItem = getItemById(mappedId);
+          if (mappedItem) break;
+        }
+      }
+      if (mappedItem) {
+        return Promise.resolve({
+          barcode: primaryCode,
+          name: mappedItem.name,
+          hindi: mappedItem.hindi || '',
+          brand: mappedItem.brand,
+          category: mappedItem.category,
+          categoryLabel: '',
+          unitType: mappedItem.unitType,
+          defaultUnit: mappedItem.defaultUnit || '',
+          mrp: mappedItem.mrp,
+          buyingPrice: mappedItem.shopRate,
+          mfgDate: parsed.mfgDate || '',
+          expDate: parsed.expDate || '',
+          batchNo: parsed.batchNo || '',
+          source: 'builtin'
+        });
+      }
+
+      var offCode = parsed.ean13 || parsed.gtin || primaryCode;
+      return lookupCombinedBarcodeApis(offCode).then(function (apiData) {
+        var gs1FallbackBrand = lookupIndianGs1BrandByBarcode(offCode) || lookupIndianGs1BrandByBarcode(primaryCode);
+        return {
+          barcode: primaryCode,
+          name: (apiData && apiData.name) ? apiData.name : '',
+          hindi: (apiData && apiData.hindi) ? apiData.hindi : '',
+          brand: (apiData && apiData.brand) ? apiData.brand : (gs1FallbackBrand || ''),
+          category: (apiData && apiData.category) ? apiData.category : '',
+          categoryLabel: (apiData && apiData.categoryLabel) ? apiData.categoryLabel : '',
+          unitType: (apiData && apiData.unitType) ? apiData.unitType : '',
+          defaultUnit: (apiData && apiData.defaultUnit) ? apiData.defaultUnit : '',
+          mrp: (apiData && apiData.mrp > 0) ? apiData.mrp : 0,
+          buyingPrice: (apiData && apiData.buyingPrice > 0) ? apiData.buyingPrice : 0,
+          mfgDate: parsed.mfgDate || '',
+          expDate: parsed.expDate || '',
+          batchNo: parsed.batchNo || '',
+          source: (apiData && apiData.source) ? apiData.source : (gs1FallbackBrand ? 'gs1' : '')
+        };
+      });
+    }
+
+    function updateFullPacketScanUI(pct, msg, previewDataUrl, disableBtns) {
+      var pairs = [
+        {
+          row: document.getElementById('ocrPreviewRow'),
+          img: document.getElementById('ocrPreviewImg'),
+          txt: document.getElementById('ocrProgressText'),
+          fill: document.getElementById('ocrProgressFill')
+        },
+        {
+          row: document.getElementById('scannerFullPacketProgressRow'),
+          img: document.getElementById('scannerFullPacketPreviewImg'),
+          txt: document.getElementById('scannerFullPacketProgressText'),
+          fill: document.getElementById('scannerFullPacketProgressFill')
+        }
+      ];
+      for (var i = 0; i < pairs.length; i++) {
+        var p = pairs[i];
+        if (p.row) p.row.classList.add('visible');
+        if (p.txt && msg) p.txt.textContent = msg;
+        if (p.fill && typeof pct === 'number') p.fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        if (p.img && previewDataUrl) p.img.src = previewDataUrl;
+      }
+      var btnIds = ['btnCapturePacketLabel', 'btnUploadPacketPhoto', 'btnScannerFullPacketCapture', 'btnScannerFullPacketUpload'];
+      for (var b = 0; b < btnIds.length; b++) {
+        var btn = document.getElementById(btnIds[b]);
+        if (btn && typeof disableBtns === 'boolean') btn.disabled = disableBtns;
+      }
+    }
+
+    function runMultiOrientationPacketOcr(file, imgObj, existingBarcode) {
+      return ensureTesseractScript().then(function (loaded) {
+        if (!loaded || typeof Tesseract === 'undefined' || typeof Tesseract.recognize !== 'function') {
+          return { text: '', parsed: null, available: false };
+        }
+        function recognizeOne(targetFileOrBlob, passLabel, basePct, spanPct) {
+          return Tesseract.recognize(targetFileOrBlob, 'eng', {
+            logger: function (m) {
+              if (!m) return;
+              var p = typeof m.progress === 'number' ? m.progress : 0;
+              var overall = Math.round(basePct + p * spanPct);
+              updateFullPacketScanUI(overall, passLabel + ' ' + Math.round(p * 100) + '%', null, true);
+            }
+          }).then(function (res) {
+            return (res && res.data && res.data.text) ? String(res.data.text) : '';
+          }).catch(function () { return ''; });
+        }
+
+        var prep0 = imgObj ? createRotatedCanvasImage(imgObj, 0, true) : Promise.resolve(null);
+        return prep0.then(function (rot0) {
+          var firstInput = (rot0 && rot0.blob) ? rot0.blob : file;
+          return recognizeOne(firstInput, 'Step 2/2: Reading packet label...', 35, 35);
+        }).then(function (text0) {
+          var combinedText = text0;
+          var parsed0 = parsePacketLabelOcrText(combinedText, existingBarcode);
+          var needsSidePass = !!(imgObj && (parsed0.mrp <= 0 || (!parsed0.mfgDate && !parsed0.expDate) || !parsed0.batchNo));
+          if (!needsSidePass) {
+            return { text: combinedText, parsed: parsed0, available: true };
+          }
+
+          return createRotatedCanvasImage(imgObj, 90, true).then(function (rot90) {
+            if (!rot90 || !rot90.blob) return { text: combinedText, parsed: parsed0, available: true };
+            return recognizeOne(rot90.blob, 'Step 2/2: Reading rotated text (90°)...', 70, 15).then(function (text90) {
+              if (text90) combinedText += '\n' + text90;
+              var parsed90 = parsePacketLabelOcrText(combinedText, existingBarcode);
+              var stillMissing = (parsed90.mrp <= 0 || (!parsed90.mfgDate && !parsed90.expDate));
+              if (!stillMissing) {
+                return { text: combinedText, parsed: parsed90, available: true };
+              }
+              return createRotatedCanvasImage(imgObj, 270, true).then(function (rot270) {
+                if (!rot270 || !rot270.blob) return { text: combinedText, parsed: parsed90, available: true };
+                return recognizeOne(rot270.blob, 'Step 2/2: Reading rotated text (270°)...', 85, 10).then(function (text270) {
+                  if (text270) combinedText += '\n' + text270;
+                  return { text: combinedText, parsed: parsePacketLabelOcrText(combinedText, existingBarcode), available: true };
+                });
+              });
+            });
+          });
+        });
+      });
+    }
+
+    function runFullPacketPhotoScan(file, sourceMode) {
+      if (!file) return Promise.resolve(null);
+      updateFullPacketScanUI(6, 'Step 1/2: Loading packet photo & detecting barcode...', null, true);
+
+      if (typeof FileReader !== 'undefined') {
+        try {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            if (ev && ev.target && ev.target.result) {
+              updateFullPacketScanUI(null, null, ev.target.result, true);
+            }
+          };
+          reader.readAsDataURL(file);
+        } catch (e) {}
+      }
+
+      var loadedImgRef = null;
+      var stopLivePromise = (sourceMode === 'scannerModal') ? stopBarcodeScanner() : Promise.resolve();
+
+      return stopLivePromise.then(function () {
+        return loadPacketImageElement(file);
+      }).then(function (imgObj) {
+        loadedImgRef = imgObj;
+        updateFullPacketScanUI(18, 'Step 1/2: Detecting barcode (0°/90°/180°/270°)...', null, true);
+        return extractBarcodeFromPacketImage(file, imgObj);
+      }).then(function (decodedBarcode) {
+        var existingFormBarcode = document.getElementById('newItemBarcode').value.trim();
+        var activeBarcode = decodedBarcode || (sourceMode === 'addModal' ? existingFormBarcode : '');
+
+        updateFullPacketScanUI(32, activeBarcode ? ('Barcode ' + activeBarcode + ' found! Reading label...') : 'Step 2/2: Reading full packet label OCR...', null, true);
+
+        return Promise.all([
+          activeBarcode ? lookupBarcodeMetadataOnly(activeBarcode) : Promise.resolve(null),
+          runMultiOrientationPacketOcr(file, loadedImgRef, activeBarcode)
+        ]).then(function (both) {
+          if (loadedImgRef && loadedImgRef.objectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+            try { URL.revokeObjectURL(loadedImgRef.objectUrl); } catch (e) {}
+          }
+          var barcodeMeta = both[0];
+          var ocrOutcome = both[1] || { text: '', parsed: null, available: false };
+          var ocrParsed = ocrOutcome.parsed;
+
+          // Rescue barcode if OCR read an 890... number even if visual barcode bars failed
+          var finalBarcode = activeBarcode || (ocrParsed && ocrParsed.barcode ? ocrParsed.barcode : '');
+          var rescuePromise = (!barcodeMeta && finalBarcode)
+            ? lookupBarcodeMetadataOnly(finalBarcode)
+            : Promise.resolve(barcodeMeta);
+
+          return rescuePromise.then(function (resolvedMeta) {
+            var resolvedBrand = (ocrParsed && ocrParsed.brand)
+              || (resolvedMeta && resolvedMeta.brand)
+              || (finalBarcode ? lookupIndianGs1BrandByBarcode(finalBarcode) : '')
+              || 'Loose / Kirana';
+
+            var resolvedName = '';
+            if (resolvedMeta && resolvedMeta.name) {
+              resolvedName = resolvedMeta.name;
+            } else if (ocrParsed && ocrParsed.name) {
+              resolvedName = ocrParsed.name;
+            } else if (finalBarcode && resolvedBrand && resolvedBrand !== 'Loose / Kirana') {
+              resolvedName = resolvedBrand.split('/')[0].trim() + ' Product (' + finalBarcode.slice(-5) + ')';
+            } else if (finalBarcode) {
+              resolvedName = 'Scanned Item (' + finalBarcode.slice(-6) + ')';
+            }
+
+            var resolvedHindi = (ocrParsed && ocrParsed.hindi)
+              || (resolvedMeta && resolvedMeta.hindi)
+              || generateHindiHinglishTags(resolvedName, resolvedBrand);
+
+            var resolvedCatId = 'spices';
+            var resolvedCatLabel = '';
+            if (resolvedMeta && resolvedMeta.category && resolvedMeta.category !== 'spices') {
+              resolvedCatId = resolvedMeta.category;
+              resolvedCatLabel = resolvedMeta.categoryLabel || '';
+            } else if (ocrParsed && ocrParsed.category) {
+              resolvedCatId = ocrParsed.category;
+              resolvedCatLabel = ocrParsed.categoryLabel || '';
+            } else if (resolvedMeta && resolvedMeta.category) {
+              resolvedCatId = resolvedMeta.category;
+              resolvedCatLabel = resolvedMeta.categoryLabel || '';
+            }
+
+            var resolvedUnitType = (ocrParsed && ocrParsed.unitType) || (resolvedMeta && resolvedMeta.unitType) || 'pack';
+            var resolvedDefaultUnit = (ocrParsed && ocrParsed.defaultUnit) || (resolvedMeta && resolvedMeta.defaultUnit) || (resolvedUnitType === 'solid' ? '1kg' : (resolvedUnitType === 'liquid' ? '1L' : '1 pc/pack'));
+            var resolvedMrp = (ocrParsed && ocrParsed.mrp > 0) ? ocrParsed.mrp : ((resolvedMeta && resolvedMeta.mrp > 0) ? resolvedMeta.mrp : 0);
+            var resolvedBuying = (resolvedMeta && resolvedMeta.buyingPrice > 0) ? resolvedMeta.buyingPrice : 0;
+            var resolvedMfg = (ocrParsed && ocrParsed.mfgDate) || (resolvedMeta && resolvedMeta.mfgDate) || '';
+            var resolvedExp = (ocrParsed && ocrParsed.expDate) || (resolvedMeta && resolvedMeta.expDate) || '';
+            var resolvedBatch = (ocrParsed && ocrParsed.batchNo) || (resolvedMeta && resolvedMeta.batchNo) || '';
+
+            var mergedPrefill = {
+              barcode: finalBarcode,
+              name: resolvedName,
+              hindi: resolvedHindi,
+              brand: resolvedBrand,
+              category: resolvedCatId,
+              categoryLabel: resolvedCatLabel,
+              unitType: resolvedUnitType,
+              defaultUnit: resolvedDefaultUnit,
+              mrp: resolvedMrp > 0 ? resolvedMrp : '',
+              buyingPrice: resolvedBuying > 0 ? resolvedBuying : '',
+              mfgDate: resolvedMfg,
+              expDate: resolvedExp,
+              batchNo: resolvedBatch,
+              keepOcrPreview: true
+            };
+
+            if (finalBarcode) {
+              saveToCustomBarcodeCatalog(finalBarcode, {
+                barcode: finalBarcode,
+                name: resolvedName,
+                hindi: resolvedHindi,
+                brand: resolvedBrand,
+                category: resolvedCatId,
+                categoryLabel: resolvedCatLabel,
+                unitType: resolvedUnitType,
+                defaultUnit: resolvedDefaultUnit,
+                mrp: resolvedMrp,
+                buyingPrice: resolvedBuying,
+                shopRate: resolvedBuying,
+                mfgDate: resolvedMfg,
+                expDate: resolvedExp,
+                batchNo: resolvedBatch
+              });
+            }
+
+            closeModal('barcodeScannerModal');
+            var addModalEl = document.getElementById('addItemModal');
+            var alreadyInAddModal = (sourceMode === 'addModal' && addModalEl && addModalEl.classList.contains('open'));
+            if (alreadyInAddModal) {
+              if (finalBarcode) {
+                document.getElementById('newItemBarcode').value = finalBarcode;
+                var bEl = document.getElementById('scannedBarcodeBadge');
+                var bTxt = document.getElementById('scannedBarcodeText');
+                if (bTxt) bTxt.textContent = 'Barcode / GTIN: ' + finalBarcode;
+                if (bEl) bEl.classList.add('visible');
+              }
+              applyOcrResultToAddModal({
+                barcode: finalBarcode,
+                name: resolvedName,
+                hindi: resolvedHindi,
+                brand: resolvedBrand,
+                category: resolvedCatId,
+                categoryLabel: resolvedCatLabel,
+                unitType: resolvedUnitType,
+                defaultUnit: resolvedDefaultUnit,
+                mrp: resolvedMrp,
+                mfgDate: resolvedMfg,
+                expDate: resolvedExp,
+                batchNo: resolvedBatch
+              });
+              if (resolvedBuying > 0 && !document.getElementById('newItemShop').value) {
+                document.getElementById('newItemShop').value = resolvedBuying;
+              }
+            } else {
+              openAddItemWithPrefill(mergedPrefill);
+            }
+
+            var summaryParts = [];
+            if (finalBarcode) summaryParts.push('Barcode ' + finalBarcode.slice(-6));
+            if (resolvedName) summaryParts.push(resolvedName);
+            if (resolvedMrp > 0) summaryParts.push('MRP ₹' + resolvedMrp);
+            if (resolvedDefaultUnit) summaryParts.push(resolvedDefaultUnit);
+            if (resolvedBatch) summaryParts.push('Batch ' + resolvedBatch);
+            if (resolvedExp) summaryParts.push('Exp ' + resolvedExp);
+
+            var doneMsg = summaryParts.length
+              ? ('✅ Auto-filled: ' + summaryParts.join(' · '))
+              : (ocrOutcome.available ? '✅ Scan complete — verify fields & enter Buying Price' : '⚠️ OCR unavailable offline — enter fields manually');
+            updateFullPacketScanUI(100, doneMsg, null, false);
+            showToast(summaryParts.length ? ('📸 Full Packet Auto-Filled! Enter Buying Price') : '📝 Photo processed — enter Buying Price', summaryParts.length > 0);
+            return mergedPrefill;
+          });
+        });
+      }).catch(function () {
+        if (loadedImgRef && loadedImgRef.objectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+          try { URL.revokeObjectURL(loadedImgRef.objectUrl); } catch (e) {}
+        }
+        updateFullPacketScanUI(0, 'Could not read packet clearly — try a closer, well-lit photo', null, false);
+        showToast('Could not read packet photo — try a clearer picture');
+        return null;
+      });
+    }
+
+    function runPacketLabelOcr(file) {
+      return runFullPacketPhotoScan(file, 'addModal');
+    }
+
+    function scanBarcodeFromImageFile(file) {
+      if (!file) return Promise.resolve(null);
+      var statusEl = document.getElementById('scannerStatusText');
+      var uploadBtn = document.getElementById('btnUploadBarcodeImage');
+      if (statusEl) statusEl.textContent = '🔍 Scanning uploaded barcode image...';
+      if (uploadBtn) uploadBtn.disabled = true;
+
+      return stopBarcodeScanner().then(function () {
+        return loadPacketImageElement(file);
+      }).then(function (imgObj) {
+        return extractBarcodeFromPacketImage(file, imgObj).then(function (decodedText) {
+          if (imgObj && imgObj.objectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+            try { URL.revokeObjectURL(imgObj.objectUrl); } catch (e) {}
+          }
+          if (uploadBtn) uploadBtn.disabled = false;
+          if (!decodedText) {
+            if (statusEl) statusEl.textContent = '❌ No barcode/QR detected in photo — try Full Packet Photo Scan below';
+            showToast('No barcode detected in uploaded photo — try Full Packet Photo Scan');
+            return null;
+          }
+          closeModal('barcodeScannerModal');
+          return processScannedBarcode(decodedText);
+        });
+      }).catch(function () {
+        if (uploadBtn) uploadBtn.disabled = false;
+        if (statusEl) statusEl.textContent = '❌ No barcode/QR detected in photo — try a clearer photo or enter below';
+        showToast('No barcode detected in uploaded photo — try a clearer crop');
+        return null;
       });
     }
 
@@ -6743,6 +8036,10 @@
       var manualIn = document.getElementById('manualBarcodeInput');
       if (manualIn) manualIn.value = '';
       if (statusEl) statusEl.textContent = 'Starting camera...';
+      var fpRow = document.getElementById('scannerFullPacketProgressRow');
+      var fpFill = document.getElementById('scannerFullPacketProgressFill');
+      if (fpRow) fpRow.classList.remove('visible');
+      if (fpFill) fpFill.style.width = '0%';
       scannerTorchOn = false;
       scannerBusy = false;
       updateTorchButtonUI();
@@ -6788,11 +8085,11 @@
           ).then(function () {
             if (statusEl) statusEl.textContent = 'Camera ready — scan Barcode or GS1 QR';
           }).catch(function () {
-            if (statusEl) statusEl.textContent = 'Camera unavailable — enter barcode or paste GS1 QR below';
+            if (statusEl) statusEl.textContent = 'Camera unavailable — upload image or enter barcode below';
             if (manualIn) manualIn.focus();
           });
         } catch (err) {
-          if (statusEl) statusEl.textContent = 'Enter barcode or paste GS1 QR string below';
+          if (statusEl) statusEl.textContent = 'Upload barcode image or enter barcode below';
         }
       });
     }
@@ -7341,6 +8638,63 @@
         closeModal('barcodeScannerModal');
       });
       document.getElementById('btnToggleTorch').addEventListener('click', toggleScannerTorch);
+      document.getElementById('btnUploadBarcodeImage').addEventListener('click', function () {
+        var fileIn = document.getElementById('barcodeImageFileInput');
+        if (fileIn) {
+          fileIn.value = '';
+          fileIn.click();
+        }
+      });
+      document.getElementById('barcodeImageFileInput').addEventListener('change', function (e) {
+        var f = e.target && e.target.files && e.target.files[0];
+        if (f) {
+          scanBarcodeFromImageFile(f);
+        }
+      });
+      document.getElementById('btnCapturePacketLabel').addEventListener('click', function () {
+        var capIn = document.getElementById('ocrCaptureFileInput');
+        if (capIn) {
+          capIn.value = '';
+          capIn.click();
+        }
+      });
+      document.getElementById('btnUploadPacketPhoto').addEventListener('click', function () {
+        var upIn = document.getElementById('ocrUploadFileInput');
+        if (upIn) {
+          upIn.value = '';
+          upIn.click();
+        }
+      });
+      document.getElementById('ocrCaptureFileInput').addEventListener('change', function (e) {
+        var f = e.target && e.target.files && e.target.files[0];
+        if (f) runFullPacketPhotoScan(f, 'addModal');
+      });
+      document.getElementById('ocrUploadFileInput').addEventListener('change', function (e) {
+        var f = e.target && e.target.files && e.target.files[0];
+        if (f) runFullPacketPhotoScan(f, 'addModal');
+      });
+      document.getElementById('btnScannerFullPacketCapture').addEventListener('click', function () {
+        var sCapIn = document.getElementById('scannerFullPacketCaptureInput');
+        if (sCapIn) {
+          sCapIn.value = '';
+          sCapIn.click();
+        }
+      });
+      document.getElementById('btnScannerFullPacketUpload').addEventListener('click', function () {
+        var sUpIn = document.getElementById('scannerFullPacketUploadInput');
+        if (sUpIn) {
+          sUpIn.value = '';
+          sUpIn.click();
+        }
+      });
+      document.getElementById('scannerFullPacketCaptureInput').addEventListener('change', function (e) {
+        var f = e.target && e.target.files && e.target.files[0];
+        if (f) runFullPacketPhotoScan(f, 'scannerModal');
+      });
+      document.getElementById('scannerFullPacketUploadInput').addEventListener('change', function (e) {
+        var f = e.target && e.target.files && e.target.files[0];
+        if (f) runFullPacketPhotoScan(f, 'scannerModal');
+      });
       document.getElementById('btnClearScannedBarcode').addEventListener('click', function () {
         document.getElementById('newItemBarcode').value = '';
         document.getElementById('scannedBarcodeBadge').classList.remove('visible');
@@ -8084,6 +9438,7 @@
       renderItems();
       renderCartSummary();
       bindEvents();
+      applyAppVersionUpdateAndCacheBust();
 
       // Automatically attempt non-blocking pinpoint location check when online & not user-locked
       if (navigator.onLine && navigator.geolocation && !state.addressLocked) {
