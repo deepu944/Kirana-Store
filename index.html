@@ -1807,6 +1807,23 @@
       transition: width 150ms ease;
     }
 
+    .gemini-error-alert {
+      display: none;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1.5px solid #FCA5A5;
+      background: #FEF2F2;
+      color: #991B1B;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .gemini-error-alert.visible {
+      display: block;
+    }
+
     .scanner-manual-row {
       display: flex;
       gap: 6px;
@@ -2217,7 +2234,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <h1 class="brand-title">🛒 KiranaBill Ration</h1>
-        <span class="version-badge" id="appVersionBadge">v1.0.8</span>
+        <span class="version-badge" id="appVersionBadge">v1.0.9</span>
         <span class="ai-ready-badge" id="aiVisionReadyBadge">AI Vision Ready ✨</span>
         <span class="offline-tag">✅ Offline Ready</span>
         <span class="live-sync" id="syncStatusIndicator">
@@ -2341,7 +2358,7 @@
   <footer class="cart-bar" id="cartBar">
     <div class="cart-bar-inner">
       <div class="cart-summary-info">
-        <div class="cart-count-line"><span id="cartCountLine">0 Items in Ration List</span><span class="cart-version-tag" id="footerVersionBadge">v1.0.8</span></div>
+        <div class="cart-count-line"><span id="cartCountLine">0 Items in Ration List</span><span class="cart-version-tag" id="footerVersionBadge">v1.0.9</span></div>
         <div class="cart-total-line">
           <span class="cart-grand-total tabular" id="cartGrandTotal">₹0.00</span>
           <span class="cart-saved-line tabular" id="cartSavedLine">Save ₹0.00</span>
@@ -2465,6 +2482,7 @@
               </div>
             </div>
           </div>
+          <div class="gemini-error-alert" id="addModalGeminiErrorBox" role="alert"></div>
         </div>
         <div class="scanned-barcode-chip" id="scannedBarcodeBadge">
           <span id="scannedBarcodeText">Barcode: —</span>
@@ -2585,6 +2603,7 @@
             </div>
           </div>
         </div>
+        <div class="gemini-error-alert" id="scannerGeminiErrorBox" role="alert"></div>
       </div>
       <form class="scanner-manual-row" id="manualBarcodeForm" autocomplete="off">
         <input type="text" id="manualBarcodeInput" placeholder="Or enter Barcode / paste GS1 QR string..." autocomplete="off" />
@@ -2700,7 +2719,7 @@
     /* =========================================================================
        1. CONSTANTS, UNIT MULTIPLIERS & STORAGE KEYS
        ========================================================================= */
-    const APP_VERSION = '1.0.8';
+    const APP_VERSION = '1.0.9';
     const DB_VERSION = '2026-12-11-FINAL-V5';
     var APP_VERSION_KEY = 'kirana_app_version';
     var GEMINI_VISION_KEY_STORAGE = 'gemini_vision_api_key';
@@ -7114,6 +7133,13 @@
       if (ocrRow && (!prefillData || !prefillData.keepOcrPreview)) ocrRow.classList.remove('visible');
       var ocrFill = document.getElementById('ocrProgressFill');
       if (ocrFill && (!prefillData || !prefillData.keepOcrPreview)) ocrFill.style.width = '0%';
+      if (!prefillData || !prefillData.keepGeminiError) {
+        var addErrBox = document.getElementById('addModalGeminiErrorBox');
+        if (addErrBox) {
+          addErrBox.textContent = '';
+          addErrBox.classList.remove('visible');
+        }
+      }
 
       var data = prefillData || {};
       var barcodeVal = data.barcode || '';
@@ -7604,7 +7630,7 @@
             done = true;
             try { URL.revokeObjectURL(objectUrl); } catch (e) {}
             resolve(null);
-          }, 3500);
+          }, 8000);
           img.onload = function () {
             if (done) return;
             done = true;
@@ -7981,7 +8007,81 @@
       return parseIndianLabelDate(s, isExpiry);
     }
 
+    function setGeminiErrorAlert(message) {
+      var msg = String(message || '').trim();
+      var boxIds = ['addModalGeminiErrorBox', 'scannerGeminiErrorBox'];
+      for (var i = 0; i < boxIds.length; i++) {
+        var box = document.getElementById(boxIds[i]);
+        if (!box) continue;
+        box.textContent = msg;
+        box.classList.toggle('visible', !!msg);
+      }
+    }
+
+    function dataUrlToCompactFile(dataUrl) {
+      if (!dataUrl || dataUrl.indexOf('base64,') === -1 || typeof atob !== 'function' || typeof Uint8Array === 'undefined' || typeof Blob === 'undefined') {
+        return null;
+      }
+      try {
+        var parts = dataUrl.split('base64,');
+        var mimeMatch = parts[0].match(/^data:([^;]+);/i);
+        var mime = (mimeMatch && mimeMatch[1]) ? mimeMatch[1] : 'image/jpeg';
+        var binStr = atob(parts[1]);
+        var len = binStr.length;
+        var bytes = new Uint8Array(len);
+        for (var i = 0; i < len; i++) {
+          bytes[i] = binStr.charCodeAt(i);
+        }
+        var blob = new Blob([bytes], { type: mime });
+        if (typeof File !== 'undefined') {
+          try {
+            return new File([blob], 'packet_compressed.jpg', { type: mime });
+          } catch (e) {}
+        }
+        return blob;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadPacketImageFromDataUrl(dataUrl) {
+      if (!dataUrl || typeof Image === 'undefined') return Promise.resolve(null);
+      return new Promise(function (resolve) {
+        try {
+          var img = new Image();
+          var done = false;
+          var timer = setTimeout(function () {
+            if (done) return;
+            done = true;
+            resolve(null);
+          }, 4000);
+          img.onload = function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            resolve({ img: img, objectUrl: '' });
+          };
+          img.onerror = function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            resolve(null);
+          };
+          img.src = dataUrl;
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
     function compressImageForGeminiVision(file, imgObj) {
+      function revokeLoadedObj() {
+        if (imgObj && imgObj.objectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+          try { URL.revokeObjectURL(imgObj.objectUrl); } catch (e) {}
+          imgObj.objectUrl = '';
+        }
+      }
+
       if (imgObj && imgObj.img && typeof document !== 'undefined' && typeof document.createElement === 'function') {
         try {
           var canvas = document.createElement('canvas');
@@ -7990,9 +8090,9 @@
             var rawW = imgObj.img.naturalWidth || imgObj.img.width || 0;
             var rawH = imgObj.img.naturalHeight || imgObj.img.height || 0;
             if (ctx && rawW > 0 && rawH > 0) {
-              var maxW = 1200;
-              var scale = rawW > maxW ? (maxW / rawW) : 1;
-              if (rawH * scale > 1600) scale = 1600 / rawH;
+              var maxDim = 1024;
+              var maxSide = Math.max(rawW, rawH);
+              var scale = maxSide > maxDim ? (maxDim / maxSide) : 1;
               var w = Math.max(1, Math.round(rawW * scale));
               var h = Math.max(1, Math.round(rawH * scale));
               canvas.width = w;
@@ -8000,18 +8100,27 @@
               ctx.fillStyle = '#FFFFFF';
               ctx.fillRect(0, 0, w, h);
               ctx.drawImage(imgObj.img, 0, 0, w, h);
-              var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+              revokeLoadedObj();
+              imgObj.img = null;
+              var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
               if (dataUrl && dataUrl.indexOf('base64,') !== -1) {
                 return Promise.resolve({
                   mimeType: 'image/jpeg',
-                  base64: dataUrl.split('base64,')[1]
+                  base64: dataUrl.split('base64,')[1],
+                  dataUrl: dataUrl,
+                  compactFile: dataUrlToCompactFile(dataUrl)
                 });
               }
             }
           }
         } catch (e) {}
       }
-      if (file && typeof FileReader !== 'undefined') {
+
+      revokeLoadedObj();
+      if (imgObj) imgObj.img = null;
+
+      // Only fall back to FileReader when canvas compression is unavailable and file size is safe (< 4MB)
+      if (file && (!file.size || file.size <= 4 * 1024 * 1024) && typeof FileReader !== 'undefined') {
         return new Promise(function (resolve) {
           try {
             var reader = new FileReader();
@@ -8021,7 +8130,9 @@
                 var mimeMatch = res.match(/^data:([^;]+);base64,/i);
                 resolve({
                   mimeType: (mimeMatch && mimeMatch[1]) ? mimeMatch[1] : 'image/jpeg',
-                  base64: res.split('base64,')[1]
+                  base64: res.split('base64,')[1],
+                  dataUrl: res,
+                  compactFile: null
                 });
               } else {
                 resolve(null);
@@ -8056,10 +8167,11 @@
     }
 
     function analyzePacketWithGeminiVision(base64Data, mimeType, apiKey) {
-      if (!base64Data || !apiKey || typeof fetch !== 'function') {
-        return Promise.resolve({ ok: false, reason: 'missing_input' });
+      var cleanKey = String(apiKey || '').trim();
+      if (!base64Data || !cleanKey || typeof fetch !== 'function') {
+        return Promise.resolve({ ok: false, reason: 'missing_input', errorMessage: 'Missing compressed image data or Gemini API key' });
       }
-      var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(cleanKey);
       var promptText =
         'Inspect this entire grocery product packet image carefully (front, back, rotated/sideways print blocks, and barcode digits under the bars). ' +
         'Extract every detail and return ONLY a valid JSON object (no markdown, no extra text) using these exact keys:\n' +
@@ -8106,21 +8218,72 @@
         if (timer) clearTimeout(timer);
         if (!resp || !resp.ok) {
           var statusCode = resp ? resp.status : 0;
-          return { ok: false, status: statusCode, reason: statusCode === 400 || statusCode === 403 ? 'invalid_key' : 'http_error' };
+          var readErrBody = Promise.resolve('');
+          if (resp && typeof resp.json === 'function') {
+            readErrBody = resp.json().then(function (errJson) {
+              if (errJson && errJson.error && errJson.error.message) return String(errJson.error.message);
+              if (errJson && errJson.message) return String(errJson.message);
+              return '';
+            }).catch(function () {
+              return (resp && typeof resp.text === 'function')
+                ? resp.text().catch(function () { return ''; })
+                : '';
+            });
+          } else if (resp && typeof resp.text === 'function') {
+            readErrBody = resp.text().catch(function () { return ''; });
+          }
+          return readErrBody.then(function (rawErrMsg) {
+            var cleanErrMsg = String(rawErrMsg || '').trim() || (resp && resp.statusText ? String(resp.statusText) : 'Request failed');
+            if (cleanErrMsg.length > 220) cleanErrMsg = cleanErrMsg.slice(0, 220) + '...';
+            return {
+              ok: false,
+              status: statusCode,
+              reason: (statusCode === 400 || statusCode === 403) ? 'invalid_key' : (statusCode === 429 ? 'quota_exceeded' : 'http_error'),
+              errorMessage: 'Gemini API Error' + (statusCode ? ' (' + statusCode + ')' : '') + ': ' + cleanErrMsg
+            };
+          });
         }
         return resp.json().then(function (data) {
+          if (data && data.error && data.error.message) {
+            return {
+              ok: false,
+              status: data.error.code || 0,
+              reason: 'api_error',
+              errorMessage: 'Gemini API Error: ' + String(data.error.message)
+            };
+          }
           var candidates = data && Array.isArray(data.candidates) ? data.candidates : [];
           var parts = candidates[0] && candidates[0].content && Array.isArray(candidates[0].content.parts)
             ? candidates[0].content.parts
             : [];
           var textOut = parts.map(function (p) { return p && p.text ? String(p.text) : ''; }).join('\n').trim();
           var parsed = parseGeminiPacketJsonResponse(textOut);
-          if (!parsed) return { ok: false, reason: 'invalid_json' };
+          if (!parsed) {
+            var finishReason = (candidates[0] && candidates[0].finishReason) ? (' (' + candidates[0].finishReason + ')') : '';
+            return {
+              ok: false,
+              reason: 'invalid_json',
+              errorMessage: 'Gemini AI returned an unreadable response' + finishReason
+            };
+          }
           return { ok: true, data: parsed };
+        }).catch(function (parseErr) {
+          return {
+            ok: false,
+            reason: 'invalid_json',
+            errorMessage: 'Gemini response parse error: ' + (parseErr && parseErr.message ? parseErr.message : 'Invalid JSON')
+          };
         });
-      }).catch(function () {
+      }).catch(function (err) {
         if (timer) clearTimeout(timer);
-        return { ok: false, reason: 'network_error' };
+        var isTimeout = err && err.name === 'AbortError';
+        return {
+          ok: false,
+          reason: isTimeout ? 'timeout' : 'network_error',
+          errorMessage: isTimeout
+            ? 'Gemini API timed out after 22s — check internet speed'
+            : ('Network Error: ' + (err && err.message ? err.message : 'Unable to reach Gemini API'))
+        };
       });
     }
 
@@ -8186,41 +8349,42 @@
 
     function runFullPacketPhotoScan(file, sourceMode) {
       if (!file) return Promise.resolve(null);
-      updateFullPacketScanUI(8, 'Step 1/2: Compressing packet photo...', null, true);
+      setGeminiErrorAlert('');
+      updateFullPacketScanUI(12, '1/3 Compressing photo...', null, true);
 
-      if (typeof FileReader !== 'undefined') {
-        try {
-          var reader = new FileReader();
-          reader.onload = function (ev) {
-            if (ev && ev.target && ev.target.result) {
-              updateFullPacketScanUI(null, null, ev.target.result, true);
-            }
-          };
-          reader.readAsDataURL(file);
-        } catch (e) {}
-      }
-
-      var loadedImgRef = null;
       var stopLivePromise = (sourceMode === 'scannerModal') ? stopBarcodeScanner() : Promise.resolve();
       var geminiApiKey = getStoredGeminiVisionKey();
       var isOnline = typeof navigator !== 'undefined' && navigator.onLine;
+      var compressedRef = null;
 
       return stopLivePromise.then(function () {
         return loadPacketImageElement(file);
       }).then(function (imgObj) {
-        loadedImgRef = imgObj;
+        // Compress immediately via URL.createObjectURL -> max 1024px JPEG (0.8) & revoke objectUrl to prevent mobile OOM crashes
+        return compressImageForGeminiVision(file, imgObj);
+      }).then(function (compressed) {
+        compressedRef = compressed;
+        if (compressed && compressed.dataUrl) {
+          updateFullPacketScanUI(25, '1/3 Compressing photo...', compressed.dataUrl, true);
+        }
 
         // Primary Reader: Gemini Multimodal Vision AI (gemini-2.5-flash) when API key is saved & online
         var geminiPromise = (geminiApiKey && isOnline)
-          ? compressImageForGeminiVision(file, imgObj).then(function (compressed) {
-              if (!compressed || !compressed.base64) return { ok: false, reason: 'compress_failed' };
-              updateFullPacketScanUI(42, '✨ Gemini Vision AI (gemini-2.5-flash) reading packet...', null, true);
-              return analyzePacketWithGeminiVision(compressed.base64, compressed.mimeType, geminiApiKey);
-            })
-          : Promise.resolve({ ok: false, reason: geminiApiKey ? 'offline' : 'no_key' });
+          ? (compressed && compressed.base64
+              ? (function () {
+                  updateFullPacketScanUI(52, '2/3 Reading packet with Gemini Vision AI...', null, true);
+                  return analyzePacketWithGeminiVision(compressed.base64, compressed.mimeType, geminiApiKey);
+                })()
+              : Promise.resolve({ ok: false, reason: 'compress_failed', errorMessage: 'Could not compress packet photo for Gemini Vision' }))
+          : Promise.resolve({
+              ok: false,
+              reason: geminiApiKey ? 'offline' : 'no_key',
+              errorMessage: geminiApiKey ? 'Device is offline — using local Barcode/OCR fallback' : ''
+            });
 
         return geminiPromise.then(function (gemRes) {
           if (gemRes && gemRes.ok && gemRes.data) {
+            updateFullPacketScanUI(88, '3/3 Auto-filling form...', null, true);
             var g = gemRes.data;
             var existingFormBarcode = (sourceMode === 'addModal') ? document.getElementById('newItemBarcode').value.trim() : '';
             var gBarcode = String(g.barcode || '').replace(/\D/g, '') || existingFormBarcode;
@@ -8259,10 +8423,6 @@
               }
             }
 
-            if (loadedImgRef && loadedImgRef.objectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-              try { URL.revokeObjectURL(loadedImgRef.objectUrl); } catch (e) {}
-            }
-
             var gemPrefill = {
               barcode: gBarcode,
               name: gName || (gBrand !== 'Loose / Kirana' ? gBrand + ' Pack' : 'Scanned Item'),
@@ -8293,126 +8453,139 @@
             return applyCompletedFullPacketScan(
               gemPrefill,
               sourceMode,
-              '✨ Gemini Vision AI: ' + (gemParts.join(' · ') || 'Packet read'),
+              '✨ 3/3 Auto-filled via Gemini AI: ' + (gemParts.join(' · ') || 'Packet read'),
               '✨ AI Vision Auto-Filled! Enter Buying Price',
               true
             );
           }
 
-          // Fallback: Offline / No-Key / API-error -> Barcode (0°/90°/180°/270°) + Multi-Orientation Tesseract OCR
-          if (gemRes && gemRes.reason === 'invalid_key') {
-            showToast('⚠️ Gemini API Key invalid — using offline Barcode + OCR fallback');
+          // Display exact Gemini error message in red alert box before falling back to local Barcode/OCR
+          var fallbackErrText = '';
+          if (gemRes && gemRes.errorMessage && gemRes.reason !== 'no_key') {
+            fallbackErrText = '⚠️ ' + gemRes.errorMessage + ' — falling back to local Barcode/OCR.';
+            setGeminiErrorAlert(fallbackErrText);
+            showToast('⚠️ ' + gemRes.errorMessage);
           }
-          updateFullPacketScanUI(18, 'Step 1/2: Detecting barcode (0°/90°/180°/270°)...', null, true);
 
-          return extractBarcodeFromPacketImage(file, imgObj).then(function (decodedBarcode) {
-            var existingFormBarcode = document.getElementById('newItemBarcode').value.trim();
-            var activeBarcode = decodedBarcode || (sourceMode === 'addModal' ? existingFormBarcode : '');
+          var fallbackFile = (compressedRef && compressedRef.compactFile) ? compressedRef.compactFile : file;
+          var fallbackImgPromise = (compressedRef && compressedRef.dataUrl)
+            ? loadPacketImageFromDataUrl(compressedRef.dataUrl)
+            : loadPacketImageElement(file);
 
-            updateFullPacketScanUI(32, activeBarcode ? ('Barcode ' + activeBarcode + ' found! Reading label...') : 'Step 2/2: Reading full packet label OCR...', null, true);
+          updateFullPacketScanUI(32, 'Fallback 1/2: Detecting barcode (0°/90°/180°/270°)...', null, true);
 
-            return Promise.all([
-              activeBarcode ? lookupBarcodeMetadataOnly(activeBarcode) : Promise.resolve(null),
-              runMultiOrientationPacketOcr(file, loadedImgRef, activeBarcode)
-            ]).then(function (both) {
-              if (loadedImgRef && loadedImgRef.objectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-                try { URL.revokeObjectURL(loadedImgRef.objectUrl); } catch (e) {}
-              }
-              var barcodeMeta = both[0];
-              var ocrOutcome = both[1] || { text: '', parsed: null, available: false };
-              var ocrParsed = ocrOutcome.parsed;
+          return fallbackImgPromise.then(function (fallbackImgRef) {
+            return extractBarcodeFromPacketImage(fallbackFile, fallbackImgRef).then(function (decodedBarcode) {
+              var existingFormBarcode = document.getElementById('newItemBarcode').value.trim();
+              var activeBarcode = decodedBarcode || (sourceMode === 'addModal' ? existingFormBarcode : '');
 
-              var finalBarcode = activeBarcode || (ocrParsed && ocrParsed.barcode ? ocrParsed.barcode : '');
-              var rescuePromise = (!barcodeMeta && finalBarcode)
-                ? lookupBarcodeMetadataOnly(finalBarcode)
-                : Promise.resolve(barcodeMeta);
+              updateFullPacketScanUI(46, activeBarcode ? ('Barcode ' + activeBarcode + ' found! Reading label...') : 'Fallback 2/2: Reading packet label OCR...', null, true);
 
-              return rescuePromise.then(function (resolvedMeta) {
-                var resolvedBrand = (ocrParsed && ocrParsed.brand)
-                  || (resolvedMeta && resolvedMeta.brand)
-                  || (finalBarcode ? lookupIndianGs1BrandByBarcode(finalBarcode) : '')
-                  || 'Loose / Kirana';
-
-                var resolvedName = '';
-                if (resolvedMeta && resolvedMeta.name) {
-                  resolvedName = resolvedMeta.name;
-                } else if (ocrParsed && ocrParsed.name) {
-                  resolvedName = ocrParsed.name;
-                } else if (finalBarcode && resolvedBrand && resolvedBrand !== 'Loose / Kirana') {
-                  resolvedName = resolvedBrand.split('/')[0].trim() + ' Product (' + finalBarcode.slice(-5) + ')';
-                } else if (finalBarcode) {
-                  resolvedName = 'Scanned Item (' + finalBarcode.slice(-6) + ')';
+              return Promise.all([
+                activeBarcode ? lookupBarcodeMetadataOnly(activeBarcode) : Promise.resolve(null),
+                runMultiOrientationPacketOcr(fallbackFile, fallbackImgRef, activeBarcode)
+              ]).then(function (both) {
+                if (fallbackImgRef && fallbackImgRef.objectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+                  try { URL.revokeObjectURL(fallbackImgRef.objectUrl); } catch (e) {}
                 }
+                if (fallbackImgRef) fallbackImgRef.img = null;
+                var barcodeMeta = both[0];
+                var ocrOutcome = both[1] || { text: '', parsed: null, available: false };
+                var ocrParsed = ocrOutcome.parsed;
 
-                var resolvedHindi = (ocrParsed && ocrParsed.hindi)
-                  || (resolvedMeta && resolvedMeta.hindi)
-                  || generateHindiHinglishTags(resolvedName, resolvedBrand);
+                var finalBarcode = activeBarcode || (ocrParsed && ocrParsed.barcode ? ocrParsed.barcode : '');
+                var rescuePromise = (!barcodeMeta && finalBarcode)
+                  ? lookupBarcodeMetadataOnly(finalBarcode)
+                  : Promise.resolve(barcodeMeta);
 
-                var resolvedCatId = 'spices';
-                var resolvedCatLabel = '';
-                if (resolvedMeta && resolvedMeta.category && resolvedMeta.category !== 'spices') {
-                  resolvedCatId = resolvedMeta.category;
-                  resolvedCatLabel = resolvedMeta.categoryLabel || '';
-                } else if (ocrParsed && ocrParsed.category) {
-                  resolvedCatId = ocrParsed.category;
-                  resolvedCatLabel = ocrParsed.categoryLabel || '';
-                } else if (resolvedMeta && resolvedMeta.category) {
-                  resolvedCatId = resolvedMeta.category;
-                  resolvedCatLabel = resolvedMeta.categoryLabel || '';
-                }
+                return rescuePromise.then(function (resolvedMeta) {
+                  updateFullPacketScanUI(88, '3/3 Auto-filling form...', null, true);
+                  var resolvedBrand = (ocrParsed && ocrParsed.brand)
+                    || (resolvedMeta && resolvedMeta.brand)
+                    || (finalBarcode ? lookupIndianGs1BrandByBarcode(finalBarcode) : '')
+                    || 'Loose / Kirana';
 
-                var resolvedUnitType = (ocrParsed && ocrParsed.unitType) || (resolvedMeta && resolvedMeta.unitType) || 'pack';
-                var resolvedDefaultUnit = (ocrParsed && ocrParsed.defaultUnit) || (resolvedMeta && resolvedMeta.defaultUnit) || (resolvedUnitType === 'solid' ? '1kg' : (resolvedUnitType === 'liquid' ? '1L' : '1 pc/pack'));
-                var resolvedMrp = (ocrParsed && ocrParsed.mrp > 0) ? ocrParsed.mrp : ((resolvedMeta && resolvedMeta.mrp > 0) ? resolvedMeta.mrp : 0);
-                var resolvedBuying = (resolvedMeta && resolvedMeta.buyingPrice > 0) ? resolvedMeta.buyingPrice : 0;
-                var resolvedMfg = (ocrParsed && ocrParsed.mfgDate) || (resolvedMeta && resolvedMeta.mfgDate) || '';
-                var resolvedExp = (ocrParsed && ocrParsed.expDate) || (resolvedMeta && resolvedMeta.expDate) || '';
-                var resolvedBatch = (ocrParsed && ocrParsed.batchNo) || (resolvedMeta && resolvedMeta.batchNo) || '';
+                  var resolvedName = '';
+                  if (resolvedMeta && resolvedMeta.name) {
+                    resolvedName = resolvedMeta.name;
+                  } else if (ocrParsed && ocrParsed.name) {
+                    resolvedName = ocrParsed.name;
+                  } else if (finalBarcode && resolvedBrand && resolvedBrand !== 'Loose / Kirana') {
+                    resolvedName = resolvedBrand.split('/')[0].trim() + ' Product (' + finalBarcode.slice(-5) + ')';
+                  } else if (finalBarcode) {
+                    resolvedName = 'Scanned Item (' + finalBarcode.slice(-6) + ')';
+                  }
 
-                var mergedPrefill = {
-                  barcode: finalBarcode,
-                  name: resolvedName,
-                  hindi: resolvedHindi,
-                  brand: resolvedBrand,
-                  category: resolvedCatId,
-                  categoryLabel: resolvedCatLabel,
-                  unitType: resolvedUnitType,
-                  defaultUnit: resolvedDefaultUnit,
-                  mrp: resolvedMrp > 0 ? resolvedMrp : '',
-                  buyingPrice: resolvedBuying > 0 ? resolvedBuying : '',
-                  mfgDate: resolvedMfg,
-                  expDate: resolvedExp,
-                  batchNo: resolvedBatch,
-                  keepOcrPreview: true
-                };
+                  var resolvedHindi = (ocrParsed && ocrParsed.hindi)
+                    || (resolvedMeta && resolvedMeta.hindi)
+                    || generateHindiHinglishTags(resolvedName, resolvedBrand);
 
-                var summaryParts = [];
-                if (finalBarcode) summaryParts.push('Barcode ' + finalBarcode.slice(-6));
-                if (resolvedName) summaryParts.push(resolvedName);
-                if (resolvedMrp > 0) summaryParts.push('MRP ₹' + resolvedMrp);
-                if (resolvedDefaultUnit) summaryParts.push(resolvedDefaultUnit);
-                if (resolvedBatch) summaryParts.push('Batch ' + resolvedBatch);
-                if (resolvedExp) summaryParts.push('Exp ' + resolvedExp);
+                  var resolvedCatId = 'spices';
+                  var resolvedCatLabel = '';
+                  if (resolvedMeta && resolvedMeta.category && resolvedMeta.category !== 'spices') {
+                    resolvedCatId = resolvedMeta.category;
+                    resolvedCatLabel = resolvedMeta.categoryLabel || '';
+                  } else if (ocrParsed && ocrParsed.category) {
+                    resolvedCatId = ocrParsed.category;
+                    resolvedCatLabel = ocrParsed.categoryLabel || '';
+                  } else if (resolvedMeta && resolvedMeta.category) {
+                    resolvedCatId = resolvedMeta.category;
+                    resolvedCatLabel = resolvedMeta.categoryLabel || '';
+                  }
 
-                var doneMsg = summaryParts.length
-                  ? ('✅ Auto-filled: ' + summaryParts.join(' · '))
-                  : (ocrOutcome.available ? '✅ Scan complete — verify fields & enter Buying Price' : '⚠️ OCR unavailable offline — enter fields manually');
+                  var resolvedUnitType = (ocrParsed && ocrParsed.unitType) || (resolvedMeta && resolvedMeta.unitType) || 'pack';
+                  var resolvedDefaultUnit = (ocrParsed && ocrParsed.defaultUnit) || (resolvedMeta && resolvedMeta.defaultUnit) || (resolvedUnitType === 'solid' ? '1kg' : (resolvedUnitType === 'liquid' ? '1L' : '1 pc/pack'));
+                  var resolvedMrp = (ocrParsed && ocrParsed.mrp > 0) ? ocrParsed.mrp : ((resolvedMeta && resolvedMeta.mrp > 0) ? resolvedMeta.mrp : 0);
+                  var resolvedBuying = (resolvedMeta && resolvedMeta.buyingPrice > 0) ? resolvedMeta.buyingPrice : 0;
+                  var resolvedMfg = (ocrParsed && ocrParsed.mfgDate) || (resolvedMeta && resolvedMeta.mfgDate) || '';
+                  var resolvedExp = (ocrParsed && ocrParsed.expDate) || (resolvedMeta && resolvedMeta.expDate) || '';
+                  var resolvedBatch = (ocrParsed && ocrParsed.batchNo) || (resolvedMeta && resolvedMeta.batchNo) || '';
 
-                return applyCompletedFullPacketScan(
-                  mergedPrefill,
-                  sourceMode,
-                  doneMsg,
-                  summaryParts.length ? '📸 Full Packet Auto-Filled! Enter Buying Price' : '📝 Photo processed — enter Buying Price',
-                  summaryParts.length > 0
-                );
+                  var mergedPrefill = {
+                    barcode: finalBarcode,
+                    name: resolvedName,
+                    hindi: resolvedHindi,
+                    brand: resolvedBrand,
+                    category: resolvedCatId,
+                    categoryLabel: resolvedCatLabel,
+                    unitType: resolvedUnitType,
+                    defaultUnit: resolvedDefaultUnit,
+                    mrp: resolvedMrp > 0 ? resolvedMrp : '',
+                    buyingPrice: resolvedBuying > 0 ? resolvedBuying : '',
+                    mfgDate: resolvedMfg,
+                    expDate: resolvedExp,
+                    batchNo: resolvedBatch,
+                    keepOcrPreview: true,
+                    keepGeminiError: !!fallbackErrText
+                  };
+
+                  var summaryParts = [];
+                  if (finalBarcode) summaryParts.push('Barcode ' + finalBarcode.slice(-6));
+                  if (resolvedName) summaryParts.push(resolvedName);
+                  if (resolvedMrp > 0) summaryParts.push('MRP ₹' + resolvedMrp);
+                  if (resolvedDefaultUnit) summaryParts.push(resolvedDefaultUnit);
+                  if (resolvedBatch) summaryParts.push('Batch ' + resolvedBatch);
+                  if (resolvedExp) summaryParts.push('Exp ' + resolvedExp);
+
+                  var doneMsg = summaryParts.length
+                    ? ('✅ 3/3 Auto-filled: ' + summaryParts.join(' · '))
+                    : (ocrOutcome.available ? '✅ Scan complete — verify fields & enter Buying Price' : '⚠️ OCR unavailable offline — enter fields manually');
+
+                  return applyCompletedFullPacketScan(
+                    mergedPrefill,
+                    sourceMode,
+                    doneMsg,
+                    summaryParts.length ? '📸 Full Packet Auto-Filled! Enter Buying Price' : '📝 Photo processed — enter Buying Price',
+                    summaryParts.length > 0
+                  );
+                });
               });
             });
           });
         });
-      }).catch(function () {
-        if (loadedImgRef && loadedImgRef.objectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-          try { URL.revokeObjectURL(loadedImgRef.objectUrl); } catch (e) {}
-        }
+      }).catch(function (err) {
+        var errMsg = 'Failed to process packet photo: ' + (err && err.message ? err.message : 'Unsupported image format');
+        setGeminiErrorAlert('⚠️ ' + errMsg);
         updateFullPacketScanUI(0, 'Could not read packet clearly — try a closer, well-lit photo', null, false);
         showToast('Could not read packet photo — try a clearer picture');
         return null;
@@ -8502,6 +8675,11 @@
       var fpFill = document.getElementById('scannerFullPacketProgressFill');
       if (fpRow) fpRow.classList.remove('visible');
       if (fpFill) fpFill.style.width = '0%';
+      var scanErrBox = document.getElementById('scannerGeminiErrorBox');
+      if (scanErrBox) {
+        scanErrBox.textContent = '';
+        scanErrBox.classList.remove('visible');
+      }
       scannerTorchOn = false;
       scannerBusy = false;
       updateTorchButtonUI();
@@ -9100,6 +9278,7 @@
         e.preventDefault();
         var inp = document.getElementById('geminiVisionKeyInput');
         var val = inp ? inp.value.trim() : '';
+        if (inp) inp.value = val;
         try {
           if (val) {
             localStorage.setItem(GEMINI_VISION_KEY_STORAGE, val);
