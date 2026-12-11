@@ -9,6 +9,7 @@
   <meta property="og:description" content="100% Offline-First Indian Kirana Ration Billing &amp; Live Price Calculator with Pinpoint Local Stores and Thermal Receipt." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#065F46" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
   <style>
     :root {
       --bg: #F3F5F8;
@@ -748,8 +749,41 @@
 
     .search-brand-row {
       display: grid;
-      grid-template-columns: 1fr 165px;
+      grid-template-columns: 1fr auto 165px;
       gap: 8px;
+      align-items: center;
+    }
+
+    .search-scan-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid #047857;
+      background: #ECFDF5;
+      color: #065F46;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background-color 130ms ease, border-color 130ms ease;
+    }
+
+    .search-scan-btn:hover {
+      background: #D1FAE5;
+      border-color: #065F46;
+    }
+
+    .hdr-btn-scan {
+      background: rgba(254, 243, 199, 0.2);
+      border-color: rgba(253, 224, 71, 0.55);
+      color: #FEF08A;
+    }
+
+    .hdr-btn-scan:hover {
+      background: rgba(254, 243, 199, 0.3);
     }
 
     .search-wrap {
@@ -885,6 +919,88 @@
       font-size: 11px;
     }
 
+    /* Top Expiry Alert Summary Bar */
+    .expiry-alert-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #FFF7ED;
+      border: 1px solid #FDBA74;
+      border-radius: var(--radius-md);
+      padding: 7px 11px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .expiry-alert-bar.visible {
+      display: flex;
+    }
+
+    .expiry-alert-bar.has-expired {
+      background: #FEF2F2;
+      border-color: #FCA5A5;
+    }
+
+    .expiry-alert-summary-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-weight: 700;
+      color: #9A3412;
+    }
+
+    .expiry-alert-bar.has-expired .expiry-alert-summary-left {
+      color: #991B1B;
+    }
+
+    .expiry-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .expiry-summary-pill.expired {
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .expiry-summary-pill.soon {
+      background: #EA580C;
+      color: #FFFFFF;
+    }
+
+    .expiry-filter-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid #FB923C;
+      background: #FFFFFF;
+      color: #9A3412;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .expiry-alert-bar.has-expired .expiry-filter-btn {
+      border-color: #F87171;
+      color: #991B1B;
+    }
+
+    .expiry-filter-btn.active {
+      background: #991B1B;
+      border-color: #991B1B;
+      color: #FFFFFF;
+    }
+
     /* Responsive High-Density Grocery Grid */
     /* Mobile (<768px): 1 compact column | Tablet (768-1023px): 2 columns | Desktop (>=1024px): 3 columns */
     .items-grid {
@@ -956,6 +1072,50 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .item-batch-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 10.5px;
+    }
+
+    .batch-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .expiry-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .expiry-badge.soon {
+      background: #FFF7ED;
+      color: #C2410C;
+      border: 1px solid #FDBA74;
+    }
+
+    .expiry-badge.expired {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #FECACA;
     }
 
     .item-sub .mrp-strike {
@@ -1297,6 +1457,140 @@
       flex-wrap: wrap;
     }
 
+    /* Optional Mfg / Expiry / Batch Collapsible & Barcode Scanner */
+    .optional-details {
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      padding: 7px 10px;
+    }
+
+    .optional-summary {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .optional-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .optional-summary::after {
+      content: '▾';
+      font-size: 11px;
+      color: var(--text-soft);
+      transition: transform 150ms ease;
+    }
+
+    .optional-details[open] .optional-summary::after {
+      transform: rotate(180deg);
+    }
+
+    .optional-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .scanned-barcode-chip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .scanned-barcode-chip.visible {
+      display: flex;
+    }
+
+    .scanner-viewport-wrap {
+      width: 100%;
+      min-height: 230px;
+      background: #0F172A;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #CBD5E1;
+      font-size: 12.5px;
+    }
+
+    #barcodeReader {
+      width: 100%;
+    }
+
+    .scanner-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .torch-btn {
+      height: 34px;
+      padding: 0 11px;
+      font-size: 12px;
+    }
+
+    .torch-btn.active {
+      background: var(--amber-soft);
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+
+    .scanner-status-text {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      flex: 1;
+      text-align: right;
+      min-width: 150px;
+    }
+
+    .scanner-manual-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .scanner-manual-row input {
+      flex: 1;
+      height: 36px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+    }
+
     /* Thermal Kirana Receipt */
     .thermal-paper {
       background: #FFFDF7;
@@ -1600,8 +1894,13 @@
         margin-bottom: 6px;
       }
       .search-brand-row {
-        grid-template-columns: 1fr 112px;
-        gap: 6px;
+        grid-template-columns: 1fr auto 108px;
+        gap: 5px;
+      }
+      .search-scan-btn {
+        height: 34px;
+        padding: 0 8px;
+        font-size: 11.5px;
       }
       .search-icon {
         left: 9px;
@@ -1631,7 +1930,8 @@
       .items-grid {
         gap: 6px;
       }
-      .form-row-2 {
+      .form-row-2,
+      .form-row-3 {
         grid-template-columns: 1fr;
       }
       .hdr-btn-label-hide {
@@ -1646,7 +1946,7 @@
         padding: 0 !important;
       }
       .topbar, .container, .cart-bar, .toast,
-      #editItemModal, #addItemModal, #renameStoreModal, #addStoreModal,
+      #editItemModal, #addItemModal, #renameStoreModal, #addStoreModal, #barcodeScannerModal,
       .bill-modal-chrome, .receipt-item-controls {
         display: none !important;
       }
@@ -1686,6 +1986,7 @@
       <div class="top-actions">
         <button type="button" class="hdr-btn" id="btnMarketRates" title="Update Market Rates">📈 Update Rates</button>
         <button type="button" class="hdr-btn" id="btnRefreshAll" title="Reset filters &amp; refresh location/rates">🔄 Refresh</button>
+        <button type="button" class="hdr-btn hdr-btn-scan" id="btnOpenScanner" title="Scan Barcode or GS1 QR">📷 Scan Barcode / QR</button>
         <button type="button" class="hdr-btn hdr-btn-accent" id="btnOpenAddItem">+ Add Item</button>
       </div>
     </div>
@@ -1767,6 +2068,7 @@
           />
           <button type="button" id="btnClearSearch" class="search-clear" aria-label="Clear search">✕</button>
         </div>
+        <button type="button" class="search-scan-btn" id="btnSearchBarScan" title="Scan Barcode / QR Code">📷 Scan</button>
         <select id="brandFilter" class="brand-select" aria-label="Filter by Brand">
           <option value="ALL">All Brands</option>
         </select>
@@ -1778,6 +2080,9 @@
       <!-- Size Chips -->
       <div class="chip-scroll" id="sizeChips" aria-label="Quick Size Filter"></div>
     </section>
+
+    <!-- Top Expiry Alert Summary Counter -->
+    <div class="expiry-alert-bar" id="expiryAlertSummaryBar" role="status" aria-live="polite"></div>
 
     <!-- Results Count & Active Market Rate Index -->
     <div class="results-bar">
@@ -1834,14 +2139,43 @@
         </div>
         <div class="form-row-2">
           <div class="field">
+            <label for="editItemCategory">Category</label>
+            <select id="editItemCategory"></select>
+          </div>
+          <div class="field">
+            <label for="editItemCustomCategory">Or New Category Name</label>
+            <input type="text" id="editItemCustomCategory" placeholder="Optional custom category..." maxlength="40" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
             <label for="editItemMrp" id="editMrpLabel">Base MRP (₹)</label>
             <input type="number" id="editItemMrp" step="0.1" min="0.5" required />
           </div>
           <div class="field">
-            <label for="editItemShop" id="editShopLabel">Local Shop Rate (₹)</label>
+            <label for="editItemShop" id="editShopLabel">Buying Price (खरीद मूल्य ₹)</label>
             <input type="number" id="editItemShop" step="0.1" min="0.5" required />
           </div>
         </div>
+        <details class="optional-details" id="editItemOptionalDetails">
+          <summary class="optional-summary">+ Mfg / Expiry / Batch Details</summary>
+          <div class="optional-body">
+            <div class="form-row-3">
+              <div class="field">
+                <label for="editItemMfgDate">Mfg Date</label>
+                <input type="date" id="editItemMfgDate" />
+              </div>
+              <div class="field">
+                <label for="editItemExpDate">Expiry Date</label>
+                <input type="date" id="editItemExpDate" />
+              </div>
+              <div class="field">
+                <label for="editItemBatchNo">Batch / Lot No.</label>
+                <input type="text" id="editItemBatchNo" placeholder="e.g., B-104" maxlength="32" />
+              </div>
+            </div>
+          </div>
+        </details>
         <div id="editEffectivePreview" style="font-size:12px; color:var(--primary); font-weight:700;"></div>
         <div class="modal-actions">
           <button type="button" class="btn btn-danger" id="btnDeleteCustomItem" style="display:none;">Delete Item</button>
@@ -1857,9 +2191,17 @@
     <div class="modal-box">
       <div class="modal-head">
         <h3 class="modal-title" id="addItemTitle">+ Add Custom Ration Item</h3>
-        <button type="button" class="modal-close" data-close="addItemModal" aria-label="Close">✕</button>
+        <div style="display:inline-flex; align-items:center; gap:6px;">
+          <button type="button" class="btn" id="btnAddModalScan" style="height:30px; padding:0 9px; font-size:11.5px;">📷 Scan</button>
+          <button type="button" class="modal-close" data-close="addItemModal" aria-label="Close">✕</button>
+        </div>
       </div>
       <form id="addItemForm" class="form-grid">
+        <input type="hidden" id="newItemBarcode" />
+        <div class="scanned-barcode-chip" id="scannedBarcodeBadge">
+          <span id="scannedBarcodeText">Barcode: —</span>
+          <button type="button" id="btnClearScannedBarcode" style="border:none; background:transparent; color:#065F46; cursor:pointer; font-weight:800;" aria-label="Clear barcode">✕</button>
+        </div>
         <div class="field">
           <label for="newItemName">Item Name (English / Brand)</label>
           <input type="text" id="newItemName" placeholder="e.g., Fortune Chakki Atta" required />
@@ -1880,6 +2222,12 @@
             <select id="newItemCategory"></select>
           </div>
           <div class="field">
+            <label for="newItemCustomCategory">Or New Category Name</label>
+            <input type="text" id="newItemCustomCategory" placeholder="e.g., Biscuits &amp; Snacks" maxlength="40" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
             <label for="newItemUnitType">Unit Type</label>
             <select id="newItemUnitType">
               <option value="solid">Solid Weight (gm / kg)</option>
@@ -1887,21 +2235,65 @@
               <option value="pack">Pack / Piece (pc / pack)</option>
             </select>
           </div>
+          <div class="field">
+            <label for="newItemDefaultUnit">Weight / Pack Size</label>
+            <select id="newItemDefaultUnit"></select>
+          </div>
         </div>
         <div class="form-row-2">
           <div class="field">
-            <label for="newItemMrp">MRP (₹ per 1kg / 1L / pack)</label>
+            <label for="newItemMrp">Printed MRP (₹ per 1kg / 1L / pack)</label>
             <input type="number" id="newItemMrp" step="0.1" min="1" placeholder="100" required />
           </div>
           <div class="field">
-            <label for="newItemShop">Local Shop Rate (₹)</label>
-            <input type="number" id="newItemShop" step="0.1" min="1" placeholder="88" required />
+            <label for="newItemShop">Buying Price (खरीद मूल्य ₹)</label>
+            <input type="number" id="newItemShop" step="0.1" min="0.5" placeholder="88" required />
           </div>
         </div>
+        <details class="optional-details" id="addItemOptionalDetails">
+          <summary class="optional-summary">+ Mfg / Expiry / Batch Details (Optional)</summary>
+          <div class="optional-body">
+            <div class="form-row-3">
+              <div class="field">
+                <label for="newItemMfgDate">Mfg Date</label>
+                <input type="date" id="newItemMfgDate" />
+              </div>
+              <div class="field">
+                <label for="newItemExpDate">Expiry Date</label>
+                <input type="date" id="newItemExpDate" />
+              </div>
+              <div class="field">
+                <label for="newItemBatchNo">Batch / Lot No.</label>
+                <input type="text" id="newItemBatchNo" placeholder="e.g., B-104" maxlength="32" />
+              </div>
+            </div>
+          </div>
+        </details>
         <div class="modal-actions">
           <button type="button" class="btn" data-close="addItemModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Add to Catalog</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Barcode & GS1 QR Scanner Modal -->
+  <div class="modal-backdrop" id="barcodeScannerModal" role="dialog" aria-modal="true" aria-labelledby="scannerModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="scannerModalTitle">📷 Scan Barcode / GS1 QR</h3>
+        <button type="button" class="modal-close" id="btnCloseScanner" aria-label="Close scanner">✕</button>
+      </div>
+      <div class="scanner-viewport-wrap">
+        <div id="barcodeReader">Starting camera...</div>
+      </div>
+      <div class="scanner-toolbar">
+        <button type="button" class="btn torch-btn" id="btnToggleTorch">🔦 Flashlight: Off</button>
+        <span class="scanner-status-text" id="scannerStatusText">Point camera at product Barcode or GS1 QR</span>
+      </div>
+      <form class="scanner-manual-row" id="manualBarcodeForm" autocomplete="off">
+        <input type="text" id="manualBarcodeInput" placeholder="Or enter Barcode / paste GS1 QR string..." autocomplete="off" />
+        <button type="submit" class="btn btn-primary" id="btnLookupManualBarcode">Auto-Fill</button>
       </form>
     </div>
   </div>
@@ -2703,7 +3095,8 @@
         search: '',
         category: 'ALL',
         brand: 'ALL',
-        size: 'ALL'
+        size: 'ALL',
+        expiryOnly: false
       }
     };
 
@@ -2862,16 +3255,20 @@
         if (!ov) return item;
         return {
           id: item.id,
-          category: item.category,
+          category: ov.category || item.category,
           brand: item.brand,
           name: ov.name || item.name,
           hindi: item.hindi,
-          unitType: item.unitType,
+          unitType: ov.unitType || item.unitType,
           mrp: typeof ov.mrp === 'number' ? ov.mrp : item.mrp,
           shopRate: typeof ov.shopRate === 'number' ? ov.shopRate : item.shopRate,
           retailRate: typeof ov.retailRate === 'number' ? ov.retailRate : (typeof ov.shopRate === 'number' ? ov.shopRate : item.shopRate),
           wholesaleRate: typeof ov.wholesaleRate === 'number' ? ov.wholesaleRate : null,
-          defaultUnit: item.defaultUnit,
+          defaultUnit: ov.defaultUnit || item.defaultUnit,
+          mfgDate: typeof ov.mfgDate === 'string' ? ov.mfgDate : (item.mfgDate || ''),
+          expDate: typeof ov.expDate === 'string' ? ov.expDate : (item.expDate || ''),
+          batchNo: typeof ov.batchNo === 'string' ? ov.batchNo : (item.batchNo || ''),
+          barcode: typeof ov.barcode === 'string' ? ov.barcode : (item.barcode || ''),
           isCustom: item.isCustom
         };
       });
@@ -3420,11 +3817,11 @@
 
     function isNonGroceryFalsePositive(tags, rawName) {
       var nm = String(rawName || '');
-      var isExplicitGroceryName = /\b(lots|wholesale|dmart|d-mart|v-mart|vmart|vishal\s*mega|reliance\s*(smart|fresh|retail)|spencer|hypermarket|super\s*market|kirana|provision|ration\s*(store|depot|shop)|apna\s*bazar|big\s*bazaar)\b/i.test(nm);
+      var isExplicitGroceryName = /\b(lots|wholesale|dmart|d-mart|v-mart|vmart|vishal\s*mega|reliance\s*(smart|fresh|retail)|spencer|hypermarket|super\s*market|kirana|provision|ration\s*(store|depot|shop)|apna\s*bazar|big\s*bazaar|dairy)\b/i.test(nm);
       if (!tags) return false;
 
       var shop = String(tags.shop || '').toLowerCase();
-      if (/^(supermarket|wholesale|hypermarket|convenience|general|greengrocer|grocery|kiosk|variety_store|department_store|mall)$/.test(shop)) {
+      if (/^(supermarket|wholesale|hypermarket|convenience|general|greengrocer|grocery|dairy|kiosk|variety_store|department_store|mall)$/.test(shop)) {
         return false;
       }
       if (tags.wholesale && tags.wholesale !== 'no') return false;
@@ -3453,7 +3850,7 @@
           !/\b(mart|store|wholesale|lots|kirana|bazar|bazaar|supermarket)\b/i.test(rawName)) {
         return false;
       }
-      return /\b(lots|wholesale|v-?mart|d-?mart|reliance|smart|more|vishal|spencer|kirana|provision|general|mart|bazar|bazaar|store|supermarket|hypermarket|ration|mandi|depot|cash\s*&?\s*carry)\b/i.test(rawName);
+      return /\b(lots|wholesale|v-?mart|d-?mart|reliance|smart|more|vishal|spencer|kirana|provision|general|mart|bazar|bazaar|store|supermarket|hypermarket|ration|mandi|depot|dairy|cash\s*&?\s*carry)\b/i.test(rawName);
     }
 
     function getKnownAreaCoords() {
@@ -3470,6 +3867,9 @@
       if (/(dayalpur|karawal\s*nagar|complab\s*infotech)/i.test(addrStr)) {
         return { lat: 28.7289, lon: 77.2775 };
       }
+      if (/(ashok\s*nagar|west\s*jyoti\s*nagar|jyoti\s*nagar|rawal\s*dairy|mandoli\s*ro?a?d|100\s*fe?e?t\s*ro?a?d|durgapuri|nathu\s*colony)/i.test(addrStr)) {
+        return { lat: 28.6936, lon: 77.2952 };
+      }
       if (/sector\s*62.*noida/i.test(addrStr)) {
         return { lat: 28.6279, lon: 77.3649 };
       }
@@ -3482,9 +3882,10 @@
 
     function fetchOverpassNearbyStores(lat, lon) {
       var query = '[out:json][timeout:15];(' +
-        'nwr(around:25000,' + lat + ',' + lon + ')["shop"~"supermarket|wholesale|convenience|general|department_store|mall|grocer|greengrocer"];' +
-        'nwr(around:25000,' + lat + ',' + lon + ')["name"~"LOTS|Wholesale|DMart|V-Mart|Reliance|Smart|More|Vishal|Spencer|Kirana|Provision|General|Mart|Bazar",i];' +
-        ');out center 100;';
+        'nwr(around:15000,' + lat + ',' + lon + ')["shop"];' +
+        'nwr(around:15000,' + lat + ',' + lon + ')["amenity"="marketplace"];' +
+        'nwr(around:15000,' + lat + ',' + lon + ')["name"~"LOTS|Wholesale|DMart|V-Mart|Reliance|Smart|More|Vishal|Spencer|Kirana|Provision|General|Mart|Bazar|Dairy",i];' +
+        ');out center 150;';
 
       return queryOverpassMultiMirror(query, 16500)
         .then(function (json) {
@@ -3668,6 +4069,97 @@
           b58: { mrp: 16,  rate: 13  }, // Clinic Plus Shampoo Pack
           s80: { mrp: 25,  rate: 20  }  // Hing Pack
         }
+      },
+      {
+        id: 'builtin_rawal_dairy_ashok_nagar',
+        name: 'Rawal Dairy & General Store (Gali No. 5, Ashok Nagar)',
+        tier: 'Dairy & Kirana',
+        discountPct: 0,
+        lat: 28.6937,
+        lon: 77.2956,
+        radiusLimitM: 10000,
+        keepFreshMilkAtMrp: true,
+        areaKeywords: ['ashok nagar', 'west jyoti nagar', 'jyoti nagar', 'rawal dairy', 'mandoli', '100 feet road', 'durgapuri', 'nathu colony', '110093', '110032', 'shahdara']
+      },
+      {
+        id: 'builtin_pahari_mandir_ashok_nagar',
+        name: 'Pahari Mandir Kirana & Provision Store (Gali No. 6, Ashok Nagar)',
+        tier: 'Local Kirana',
+        discountPct: 2,
+        lat: 28.6933,
+        lon: 77.2943,
+        radiusLimitM: 10000,
+        areaKeywords: ['ashok nagar', 'west jyoti nagar', 'jyoti nagar', 'rawal dairy', 'mandoli', '100 feet road', 'durgapuri', 'nathu colony', '110093', '110032', 'shahdara']
+      },
+      {
+        id: 'builtin_shukar_bazaar_mandoli',
+        name: 'Shukar Bazaar Wholesale & Ration Market (Mandoli Rd)',
+        tier: 'Wholesale',
+        discountPct: 10,
+        lat: 28.6948,
+        lon: 77.2974,
+        radiusLimitM: 10000,
+        areaKeywords: ['ashok nagar', 'west jyoti nagar', 'jyoti nagar', 'rawal dairy', 'mandoli', '100 feet road', 'durgapuri', 'nathu colony', '110093', '110032', 'shahdara']
+      },
+      {
+        id: 'builtin_gupta_kirana_mandoli',
+        name: 'Mandoli Road Gupta Kirana & Atta Chakki',
+        tier: 'Local Kirana',
+        discountPct: 3,
+        lat: 28.6931,
+        lon: 77.2981,
+        radiusLimitM: 10000,
+        areaKeywords: ['ashok nagar', 'west jyoti nagar', 'jyoti nagar', 'rawal dairy', 'mandoli', '100 feet road', 'durgapuri', 'nathu colony', '110093', '110032', 'shahdara']
+      },
+      {
+        id: 'builtin_jyoti_nagar_departmental',
+        name: 'Jyoti Nagar General & Departmental Store (Jyoti Nagar Marg)',
+        tier: 'Mart / Showroom',
+        discountPct: 5,
+        lat: 28.6935,
+        lon: 77.2902,
+        radiusLimitM: 10000,
+        areaKeywords: ['ashok nagar', 'west jyoti nagar', 'jyoti nagar', 'rawal dairy', 'mandoli', '100 feet road', 'durgapuri', 'nathu colony', '110093', '110032', 'shahdara']
+      },
+      {
+        id: 'builtin_nathu_colony_super_mart',
+        name: 'Nathu Colony 100 Feet Road Super Mart',
+        tier: 'Mart / Showroom',
+        discountPct: 6,
+        lat: 28.6914,
+        lon: 77.2968,
+        radiusLimitM: 10000,
+        areaKeywords: ['ashok nagar', 'west jyoti nagar', 'jyoti nagar', 'rawal dairy', 'mandoli', '100 feet road', 'durgapuri', 'nathu colony', '110093', '110032', 'shahdara']
+      },
+      {
+        id: 'builtin_durgapuri_wholesale_depot',
+        name: 'Durgapuri Chowk Wholesale Ration & Spices Depot',
+        tier: 'Wholesale',
+        discountPct: 12,
+        lat: 28.6912,
+        lon: 77.2895,
+        radiusLimitM: 10000,
+        areaKeywords: ['ashok nagar', 'west jyoti nagar', 'jyoti nagar', 'rawal dairy', 'mandoli', '100 feet road', 'durgapuri', 'nathu colony', '110093', '110032', 'shahdara']
+      },
+      {
+        id: 'builtin_reliance_smart_durgapuri',
+        name: 'Reliance Smart Point / Supermarket (100 Feet Rd / Durgapuri)',
+        tier: 'Mart / Showroom',
+        discountPct: 8,
+        lat: 28.6910,
+        lon: 77.2915,
+        radiusLimitM: 10000,
+        areaKeywords: ['ashok nagar', 'west jyoti nagar', 'jyoti nagar', 'rawal dairy', 'mandoli', '100 feet road', 'durgapuri', 'nathu colony', '110093', '110032', 'shahdara']
+      },
+      {
+        id: 'builtin_vishal_mega_mart_shahdara',
+        name: 'Vishal Mega Mart (Shahdara / Loni Road)',
+        tier: 'Wholesale',
+        discountPct: 10,
+        lat: 28.6885,
+        lon: 77.2925,
+        radiusLimitM: 10000,
+        areaKeywords: ['ashok nagar', 'west jyoti nagar', 'jyoti nagar', 'rawal dairy', 'mandoli', '100 feet road', 'durgapuri', 'nathu colony', '110093', '110032', 'shahdara']
       }
     ];
 
@@ -3736,9 +4228,15 @@
         var rKey = String(rCand.name || '').toLowerCase();
         if (!rKey || usedNames[rKey]) continue;
         // Avoid duplicating a built-in store with the same name nearby
+        var rNorm = rKey.replace(/[^a-z0-9]+/g, ' ').trim();
         var matchesBuiltin = builtinMatches.some(function (bm) {
-          var bmCore = bm.defaultName.split('(')[0].trim().toLowerCase();
-          return rKey.indexOf(bmCore) !== -1 && Math.abs((rCand.distanceM || 0) - bm.distanceM) <= 1500;
+          var bmParts = bm.defaultName.split(/[(\/]+/).map(function (p) {
+            return p.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+          }).filter(function (p) { return p.length >= 6; });
+          var nameHit = bmParts.some(function (part) {
+            return rNorm === part || rNorm.indexOf(part) !== -1 || part.indexOf(rNorm) !== -1;
+          });
+          return nameHit && Math.abs((rCand.distanceM || 0) - bm.distanceM) <= 1500;
         });
         if (matchesBuiltin) continue;
         usedNames[rKey] = true;
@@ -4051,11 +4549,11 @@
       '110090': { title: 'Yamuna Vihar / Gokulpuri', subtitle: 'North East Delhi, Delhi, 110090', sector: 'Yamuna Vihar', lat: 28.7031, lon: 77.2747 },
       '110091': { title: 'Mayur Vihar Phase 1 & 2', subtitle: 'East Delhi, Delhi, 110091', sector: 'Mayur Vihar', lat: 28.6091, lon: 77.2945 },
       '110092': { title: 'Laxmi Nagar / Preet Vihar', subtitle: 'East Delhi, Delhi, 110092', sector: 'Laxmi Nagar', lat: 28.6345, lon: 77.2848 },
-      '110093': { title: 'Nand Nagri / Harsh Vihar', subtitle: 'North East Delhi, Delhi, 110093', sector: 'Nand Nagri', lat: 28.6987, lon: 77.3106 },
+      '110093': { title: 'Ashok Nagar / Mandoli Road / Nand Nagri', subtitle: 'North East Delhi, Delhi, 110093', sector: 'Ashok Nagar', lat: 28.6945, lon: 77.2970 },
       '110095': { title: 'Dilshad Garden / Jhilmil', subtitle: 'Shahdara, Delhi, 110095', sector: 'Dilshad Garden', lat: 28.6817, lon: 77.3189 },
       '110096': { title: 'Vasundhara Enclave / Mayur Vihar Ph-3', subtitle: 'East Delhi, Delhi, 110096', sector: 'Vasundhara Enclave', lat: 28.6025, lon: 77.3264 },
       '110053': { title: 'Bhajanpura / Seelampur', subtitle: 'North East Delhi, Delhi, 110053', sector: 'Bhajanpura', lat: 28.6976, lon: 77.2624 },
-      '110032': { title: 'Shahdara / Babarpur', subtitle: 'Shahdara, Delhi, 110032', sector: 'Shahdara', lat: 28.6744, lon: 77.2869 },
+      '110032': { title: 'Shahdara / West Jyoti Nagar / Durgapuri', subtitle: 'Shahdara, Delhi, 110032', sector: 'West Jyoti Nagar', lat: 28.6915, lon: 77.2915 },
       '110051': { title: 'Krishna Nagar / Geeta Colony', subtitle: 'East Delhi, Delhi, 110051', sector: 'Krishna Nagar', lat: 28.6549, lon: 77.2820 },
       '110084': { title: 'Burari / Sant Nagar', subtitle: 'North Delhi, Delhi, 110084', sector: 'Burari', lat: 28.7531, lon: 77.2016 },
       '110001': { title: 'Connaught Place', subtitle: 'New Delhi, Delhi, 110001', sector: 'Connaught Place', lat: 28.6315, lon: 77.2167 },
@@ -4096,7 +4594,10 @@
     var BUILTIN_LOCALITY_DIRECTORY = [
       { keys: ['dayalpur', 'gali no 2', '110094'], title: 'Dayalpur, Karawal Nagar', subtitle: 'North East Delhi, Delhi, 110094', sector: 'Dayalpur', lat: 28.7258, lon: 77.2792 },
       { keys: ['complab', 'complab infotech', 'dayalpur'], title: 'CompLab InfoTech, Dayalpur', subtitle: 'Karawal Nagar, North East Delhi, Delhi, 110094', sector: 'Dayalpur', lat: 28.7289, lon: 77.2775 },
-      { keys: ['karawal nagar', '110094'], title: 'Karawal Nagar / Dayalpur', subtitle: 'North East Delhi, Delhi, 110094', sector: 'Karawal Nagar', lat: 28.7289, lon: 77.2785 }
+      { keys: ['karawal nagar', '110094'], title: 'Karawal Nagar / Dayalpur', subtitle: 'North East Delhi, Delhi, 110094', sector: 'Karawal Nagar', lat: 28.7289, lon: 77.2785 },
+      { keys: ['ashok nagar', 'ashok nagar shahdara', 'rawal dairy', 'gali no 5', 'gali no. 5', 'pahari mandir', '110093'], title: 'Rawal Dairy / Gali No. 5, Ashok Nagar', subtitle: 'Shahdara, North East Delhi, Delhi, 110093', sector: 'Ashok Nagar', lat: 28.6936, lon: 77.2952 },
+      { keys: ['west jyoti nagar', 'jyoti nagar', 'durgapuri', 'nathu colony', '110032'], title: 'West Jyoti Nagar / Durgapuri Chowk', subtitle: 'Shahdara, Delhi, 110032', sector: 'West Jyoti Nagar', lat: 28.6925, lon: 77.2918 },
+      { keys: ['mandoli road', 'mandoli rd', '100 feet road', '100 ft road', 'shukar bazaar'], title: 'Mandoli Road / Main 100 Feet Road', subtitle: 'Ashok Nagar, Shahdara, Delhi, 110093', sector: 'Mandoli Road', lat: 28.6932, lon: 77.2965 }
     ];
 
     function lookupBuiltinLocalities(queryStr) {
@@ -4853,6 +5354,10 @@
             shopRate: goiEntry.retailRate,
             retailRate: goiEntry.retailRate,
             wholesaleRate: wholesaleVal,
+            mfgDate: existingOv && existingOv.mfgDate ? existingOv.mfgDate : '',
+            expDate: existingOv && existingOv.expDate ? existingOv.expDate : '',
+            batchNo: existingOv && existingOv.batchNo ? existingOv.batchNo : '',
+            barcode: existingOv && existingOv.barcode ? existingOv.barcode : '',
             source: 'GoI Consumer Affairs (Dec 2026)',
             userEdited: false
           };
@@ -4864,6 +5369,10 @@
             shopRate: baseItem.shopRate,
             retailRate: baseItem.shopRate,
             wholesaleRate: fallbackWholesale,
+            mfgDate: existingOv && existingOv.mfgDate ? existingOv.mfgDate : '',
+            expDate: existingOv && existingOv.expDate ? existingOv.expDate : '',
+            batchNo: existingOv && existingOv.batchNo ? existingOv.batchNo : '',
+            barcode: existingOv && existingOv.barcode ? existingOv.barcode : '',
             source: 'Dec 2026 Printed MRP',
             userEdited: false
           };
@@ -4924,7 +5433,8 @@
        ========================================================================= */
     function getStoreTypeShortLabel(tier) {
       if (tier === 'Wholesale') return 'Wholesale';
-      if (tier === 'Mart / Showroom') return 'Mart';
+      if (tier === 'Mart' || tier === 'Mart / Showroom') return 'Mart';
+      if (tier === 'Dairy & Kirana') return 'Dairy & Kirana';
       return 'Local Kirana';
     }
 
@@ -5342,11 +5852,135 @@
       select.innerHTML = html;
     }
 
+    var DYNAMIC_CATEGORIES_KEY = 'dynamic_categories';
+
+    function stripCategoryEmoji(str) {
+      return String(str || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]+/u, '').trim();
+    }
+
+    function slugifyCategoryId(label) {
+      var stripped = stripCategoryEmoji(label).toLowerCase();
+      var slug = stripped.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      return slug || ('cat_' + Date.now());
+    }
+
+    function pickCategoryEmoji(label) {
+      var s = String(label || '').toLowerCase();
+      if (/biscuit|cookie|snack|namkeen|chips|wafer|rusk/.test(s)) return '🍪';
+      if (/beverage|cold drink|drink|juice|soda|cola/.test(s)) return '🥤';
+      if (/noodle|pasta|ramen|macaroni/.test(s)) return '🍜';
+      if (/chocolate|sweet|candy|mithai|dessert/.test(s)) return '🍫';
+      if (/baby|infant|diaper/.test(s)) return '👶';
+      if (/sauce|jam|spread|pickle|ketchup|chutney/.test(s)) return '🥫';
+      if (/bakery|bread|cake|bun/.test(s)) return '🍞';
+      if (/frozen|ice cream|kulfi/.test(s)) return '🍨';
+      if (/dairy|milk|paneer|cheese/.test(s)) return '🥛';
+      if (/grain|rice|atta|flour|cereal/.test(s)) return '🌾';
+      if (/pulse|dal|daal|lentil/.test(s)) return '🫘';
+      if (/oil|ghee/.test(s)) return '🫗';
+      if (/spice|tea|coffee|masala/.test(s)) return '🧂';
+      if (/dry fruit|nut|almond|seed/.test(s)) return '🌰';
+      if (/soap|personal|oral|care|cosmetic/.test(s)) return '🧼';
+      if (/clean|detergent|wash/.test(s)) return '🧽';
+      if (/pet|dog|cat/.test(s)) return '🐾';
+      if (/health|nutrition|supplement/.test(s)) return '💪';
+      return '📦';
+    }
+
+    function loadDynamicCategories() {
+      try {
+        var raw = localStorage.getItem(DYNAMIC_CATEGORIES_KEY);
+        if (!raw) return [];
+        var parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(function (c) {
+          return c && typeof c.id === 'string' && c.id && c.id !== 'ALL' && typeof c.label === 'string' && c.label.trim();
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDynamicCategories(list) {
+      try {
+        localStorage.setItem(DYNAMIC_CATEGORIES_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+      } catch (e) {
+        // Silent fallback
+      }
+    }
+
+    function getAllCategories() {
+      var merged = CATEGORIES.slice();
+      var seen = {};
+      for (var i = 0; i < merged.length; i++) {
+        seen[merged[i].id.toLowerCase()] = true;
+      }
+      var dyn = loadDynamicCategories();
+      for (var j = 0; j < dyn.length; j++) {
+        var idKey = dyn[j].id.toLowerCase();
+        if (!seen[idKey]) {
+          seen[idKey] = true;
+          merged.push({ id: dyn[j].id, label: dyn[j].label, isDynamic: true });
+        }
+      }
+      return merged;
+    }
+
+    function findExistingCategory(idOrLabel) {
+      var clean = String(idOrLabel || '').trim();
+      if (!clean) return null;
+      var cleanLower = clean.toLowerCase();
+      var cleanNoEmoji = stripCategoryEmoji(clean).toLowerCase();
+      var all = getAllCategories();
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id === 'ALL') continue;
+        if (all[i].id.toLowerCase() === cleanLower) return all[i];
+        var lblNoEmoji = stripCategoryEmoji(all[i].label).toLowerCase();
+        if (lblNoEmoji === cleanNoEmoji && cleanNoEmoji) return all[i];
+      }
+      return null;
+    }
+
+    function ensureCategoryExists(catIdOrName, preferredLabel) {
+      var input = String(catIdOrName || '').trim();
+      var labelCandidate = String(preferredLabel || input || '').trim();
+      if (!input && !labelCandidate) {
+        return { category: findExistingCategory('spices') || CATEGORIES[5], created: false };
+      }
+
+      var existing = findExistingCategory(input) || findExistingCategory(labelCandidate);
+      if (existing) {
+        return { category: existing, created: false };
+      }
+
+      var baseText = stripCategoryEmoji(labelCandidate) || stripCategoryEmoji(input) || input;
+      var prettyText = baseText.replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
+      var hasEmoji = /^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(labelCandidate);
+      var finalLabel = hasEmoji ? labelCandidate : (pickCategoryEmoji(prettyText) + ' ' + prettyText);
+      var newId = (input && /^[a-z0-9_]+$/i.test(input)) ? input.toLowerCase() : slugifyCategoryId(prettyText);
+
+      // Avoid accidental ID collision
+      if (findExistingCategory(newId) || newId === 'all' || newId === '__custom__') {
+        newId = newId + '_' + Math.floor(Math.random() * 900 + 100);
+      }
+
+      var newCat = { id: newId, label: finalLabel, isDynamic: true };
+      var dyn = loadDynamicCategories();
+      dyn.push(newCat);
+      saveDynamicCategories(dyn);
+      populateAddCategoryDropdown();
+      populateEditCategoryDropdown();
+      renderCategoryChips();
+      return { category: newCat, created: true };
+    }
+
     function renderCategoryChips() {
       var container = document.getElementById('categoryChips');
-      container.innerHTML = CATEGORIES.map(function (cat) {
+      if (!container) return;
+      var cats = getAllCategories();
+      container.innerHTML = cats.map(function (cat) {
         var active = state.filters.category === cat.id;
-        return '<button type="button" class="filter-chip' + (active ? ' active' : '') + '" data-cat="' + cat.id + '">' + escapeHtml(cat.label) + '</button>';
+        return '<button type="button" class="filter-chip' + (active ? ' active' : '') + '" data-cat="' + escapeHtml(cat.id) + '">' + escapeHtml(cat.label) + '</button>';
       }).join('');
     }
 
@@ -5377,12 +6011,56 @@
       el.textContent = parts.join(' · ');
     }
 
+    function computeExpiryAlertSummary() {
+      var all = getAllItems();
+      var expiredCount = 0;
+      var soonCount = 0;
+      for (var i = 0; i < all.length; i++) {
+        var st = getExpiryStatus(all[i].expDate).status;
+        if (st === 'expired') expiredCount++;
+        else if (st === 'soon') soonCount++;
+      }
+      return { expiredCount: expiredCount, soonCount: soonCount, totalAlerts: expiredCount + soonCount };
+    }
+
+    function renderExpiryAlertSummary() {
+      var bar = document.getElementById('expiryAlertSummaryBar');
+      if (!bar) return;
+      var summary = computeExpiryAlertSummary();
+      if (summary.totalAlerts === 0) {
+        bar.classList.remove('visible', 'has-expired');
+        bar.innerHTML = '';
+        state.filters.expiryOnly = false;
+        return;
+      }
+
+      bar.classList.add('visible');
+      bar.classList.toggle('has-expired', summary.expiredCount > 0);
+
+      var pills = [];
+      if (summary.expiredCount > 0) {
+        pills.push('<span class="expiry-summary-pill expired">🚨 ' + summary.expiredCount + ' EXPIRED</span>');
+      }
+      if (summary.soonCount > 0) {
+        pills.push('<span class="expiry-summary-pill soon">⚠️ ' + summary.soonCount + ' Expiring Soon (≤15d)</span>');
+      }
+
+      var btnText = state.filters.expiryOnly ? 'Show All Items' : ('View Alerts (' + summary.totalAlerts + ')');
+      bar.innerHTML =
+        '<div class="expiry-alert-summary-left">' +
+          '<span>Expiry Alerts:</span>' +
+          pills.join('') +
+        '</div>' +
+        '<button type="button" class="expiry-filter-btn' + (state.filters.expiryOnly ? ' active' : '') + '" id="btnToggleExpiryFilter">' + escapeHtml(btnText) + '</button>';
+    }
+
     function getFilteredItems() {
       var all = getAllItems();
       var q = state.filters.search.trim().toLowerCase();
       var cat = state.filters.category;
       var brand = state.filters.brand;
       var sizeFilter = state.filters.size;
+      var expiryOnly = !!state.filters.expiryOnly;
 
       var requiredUnitType = 'ALL';
       if (sizeFilter !== 'ALL') {
@@ -5395,6 +6073,10 @@
       }
 
       return all.filter(function (item) {
+        if (expiryOnly) {
+          var expSt = getExpiryStatus(item.expDate).status;
+          if (expSt !== 'expired' && expSt !== 'soon') return false;
+        }
         if (cat !== 'ALL' && item.category !== cat) return false;
         if (brand !== 'ALL' && item.brand !== brand) return false;
         if (requiredUnitType !== 'ALL' && item.unitType !== requiredUnitType) return false;
@@ -5407,6 +6089,739 @@
         }
         return true;
       });
+    }
+
+    var BARCODE_CATALOG_KEY = 'custom_barcode_catalog';
+
+    // Common Indian FMCG EAN-13 barcodes mapped to built-in 432-item catalog IDs
+    var BUILTIN_BARCODE_MAP = {
+      '8901262150101': 'm01', // Amul Gold Full Cream Milk
+      '8901262150118': 'm02', // Amul Taaza Toned Milk
+      '8901262010016': 'm11', // Amul Pasteurised Butter 100g
+      '8901262010023': 'm12', // Amul Pasteurised Butter 500g
+      '8901262200103': 'm24', // Amul Pure Desi Ghee 1L
+      '8901725121211': 'g01', // Aashirvaad Shudh Chakki Atta
+      '8901491101813': 'o01', // Fortune Kachi Ghani Mustard Oil
+      '8901491103015': 'o08', // Fortune Sunlite Sunflower Oil
+      '8904043901015': 's43', // Tata Salt Iodised 1kg
+      '8901058852417': 's68', // Maggi 2-Minute Noodles Single 70g
+      '8901058852424': 's69', // Maggi 2-Minute Masala 4-Pack
+      '8901063010017': 's74', // Parle-G Gold Biscuits 800g
+      '8901030865411': 'c01', // Surf Excel Easy Wash 1kg
+      '8901030702112': 'b05', // Dove Cream Beauty Bar 100g
+      '8901396381112': 'b01', // Dettol Original Soap 125g
+      '8901314010018': 'b28', // Colgate Strong Teeth 200g
+      '8901396115113': 'c22', // Lizol Disinfectant Floor Cleaner 1L
+      '8901396150114': 'c25', // Harpic Power Plus Toilet Cleaner 1L
+      '8902979001011': 's40', // MDH Deggi Mirch 100g
+      '8901030610110': 's58', // Brooke Bond Red Label 1kg
+      '8901058000123': 's65'  // Nescafe Classic Coffee 90g
+    };
+
+    var scannerHtml5Instance = null;
+    var scannerTorchOn = false;
+    var scannerBusy = false;
+
+    function normalizeBarcodeLookupKeys(rawCode) {
+      var digits = String(rawCode || '').replace(/\s+/g, '').trim();
+      if (!digits) return [];
+      var keys = [digits];
+      if (/^\d{14}$/.test(digits) && digits.charAt(0) === '0') {
+        keys.push(digits.slice(1));
+      } else if (/^\d{13}$/.test(digits)) {
+        keys.push('0' + digits);
+      }
+      return keys;
+    }
+
+    function loadCustomBarcodeCatalog() {
+      try {
+        var raw = localStorage.getItem(BARCODE_CATALOG_KEY);
+        if (!raw) return {};
+        var parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveToCustomBarcodeCatalog(barcodeKey, entry) {
+      if (!barcodeKey || !entry) return;
+      try {
+        var catalog = loadCustomBarcodeCatalog();
+        var keys = normalizeBarcodeLookupKeys(barcodeKey);
+        if (!keys.length) return;
+        var existing = catalog[keys[0]] || (keys[1] && catalog[keys[1]]) || {};
+        var catId = entry.category || existing.category || 'spices';
+        var matchedCat = findExistingCategory(catId) || findExistingCategory(entry.categoryLabel || existing.categoryLabel || '');
+        var record = {
+          barcode: keys[0],
+          name: entry.name || existing.name || '',
+          hindi: typeof entry.hindi === 'string' ? entry.hindi : (existing.hindi || ''),
+          brand: entry.brand || existing.brand || 'Loose / Kirana',
+          category: matchedCat ? matchedCat.id : catId,
+          categoryLabel: entry.categoryLabel || (matchedCat ? matchedCat.label : '') || existing.categoryLabel || '',
+          unitType: entry.unitType || existing.unitType || 'pack',
+          defaultUnit: entry.defaultUnit || existing.defaultUnit || '',
+          mrp: Number(entry.mrp) > 0 ? Number(entry.mrp) : (existing.mrp || 0),
+          buyingPrice: Number(entry.buyingPrice) > 0 ? Number(entry.buyingPrice) : (Number(entry.shopRate) > 0 ? Number(entry.shopRate) : (existing.buyingPrice || 0)),
+          shopRate: Number(entry.shopRate) > 0 ? Number(entry.shopRate) : (Number(entry.buyingPrice) > 0 ? Number(entry.buyingPrice) : (existing.shopRate || 0)),
+          mfgDate: typeof entry.mfgDate === 'string' ? entry.mfgDate : (existing.mfgDate || ''),
+          expDate: typeof entry.expDate === 'string' ? entry.expDate : (existing.expDate || ''),
+          batchNo: typeof entry.batchNo === 'string' ? entry.batchNo : (existing.batchNo || ''),
+          updatedAt: new Date().toISOString()
+        };
+        for (var i = 0; i < keys.length; i++) {
+          catalog[keys[i]] = record;
+        }
+        localStorage.setItem(BARCODE_CATALOG_KEY, JSON.stringify(catalog));
+      } catch (e) {
+        // Silent fallback
+      }
+    }
+
+    function parseGs1Date(yymmdd, isExpiry) {
+      var clean = String(yymmdd || '').replace(/\D/g, '');
+      if (clean.length !== 6) return '';
+      var yy = parseInt(clean.slice(0, 2), 10);
+      var mm = parseInt(clean.slice(2, 4), 10);
+      var dd = parseInt(clean.slice(4, 6), 10);
+      if (isNaN(yy) || isNaN(mm) || mm < 1 || mm > 12) return '';
+      var year = (yy <= 79 ? 2000 : 1900) + yy;
+      if (dd === 0) {
+        dd = isExpiry ? new Date(year, mm, 0).getDate() : 1;
+      }
+      var maxDay = new Date(year, mm, 0).getDate();
+      if (dd < 1 || dd > maxDay) return '';
+      return String(year) + '-' + (mm < 10 ? '0' + mm : String(mm)) + '-' + (dd < 10 ? '0' + dd : String(dd));
+    }
+
+    function parseGs1BarcodePayload(rawText) {
+      var text = String(rawText || '').trim();
+      var res = {
+        raw: text,
+        isGs1: false,
+        gtin: '',
+        ean13: '',
+        mfgDate: '',
+        expDate: '',
+        batchNo: ''
+      };
+      if (!text) return res;
+
+      // 1. GS1 Digital Link URL (e.g., https://id.gs1.org/01/08901234567890/10/B104?17=271104&11=261105)
+      var dlMatch = text.match(/\/01\/(\d{8,14})/i);
+      if (dlMatch) {
+        res.isGs1 = true;
+        res.gtin = dlMatch[1];
+        res.ean13 = (res.gtin.length === 14 && res.gtin.charAt(0) === '0') ? res.gtin.slice(1) : res.gtin;
+        var batchSeg = text.match(/\/10\/([^\/?#&]+)/i) || text.match(/[?&]10=([^&#]+)/i);
+        var mfgSeg = text.match(/\/11\/(\d{6})/i) || text.match(/[?&]11=(\d{6})/i);
+        var expSeg = text.match(/\/17\/(\d{6})/i) || text.match(/[?&]17=(\d{6})/i);
+        if (batchSeg) res.batchNo = decodeURIComponent(batchSeg[1]).slice(0, 32);
+        if (mfgSeg) res.mfgDate = parseGs1Date(mfgSeg[1], false);
+        if (expSeg) res.expDate = parseGs1Date(expSeg[1], true);
+        return res;
+      }
+
+      // 2. Human-readable parenthesized GS1: (01)...(11)...(17)...(10)...
+      if (/\(\s*(01|10|11|17)\s*\)/.test(text)) {
+        res.isGs1 = true;
+        var gtinM = text.match(/\(\s*01\s*\)\s*(\d{8,14})/);
+        var mfgM = text.match(/\(\s*11\s*\)\s*(\d{6})/);
+        var expM = text.match(/\(\s*17\s*\)\s*(\d{6})/);
+        var batchM = text.match(/\(\s*10\s*\)\s*([^\(\x1d]+)/);
+        if (gtinM) {
+          res.gtin = gtinM[1];
+          res.ean13 = (res.gtin.length === 14 && res.gtin.charAt(0) === '0') ? res.gtin.slice(1) : res.gtin;
+        }
+        if (mfgM) res.mfgDate = parseGs1Date(mfgM[1], false);
+        if (expM) res.expDate = parseGs1Date(expM[1], true);
+        if (batchM) res.batchNo = batchM[1].trim().slice(0, 32);
+        return res;
+      }
+
+      // 3. Raw / FNC1 GS1 Element String starting with AI 01 + 14-digit GTIN
+      var cleanedRaw = text.replace(/^\]C1|^\]d2|^\]Q3/i, '');
+      if ((/^01\d{14}/.test(cleanedRaw) && cleanedRaw.length > 16) || cleanedRaw.indexOf('\x1d') !== -1) {
+        var pos = 0;
+        var parsedAny = false;
+        while (pos < cleanedRaw.length) {
+          if (cleanedRaw.charAt(pos) === '\x1d') { pos++; continue; }
+          var ai2 = cleanedRaw.slice(pos, pos + 2);
+          if (ai2 === '01' && /^\d{14}/.test(cleanedRaw.slice(pos + 2, pos + 16))) {
+            res.gtin = cleanedRaw.slice(pos + 2, pos + 16);
+            res.ean13 = res.gtin.charAt(0) === '0' ? res.gtin.slice(1) : res.gtin;
+            pos += 16;
+            parsedAny = true;
+          } else if (ai2 === '11' && /^\d{6}/.test(cleanedRaw.slice(pos + 2, pos + 8))) {
+            res.mfgDate = parseGs1Date(cleanedRaw.slice(pos + 2, pos + 8), false);
+            pos += 8;
+            parsedAny = true;
+          } else if (ai2 === '17' && /^\d{6}/.test(cleanedRaw.slice(pos + 2, pos + 8))) {
+            res.expDate = parseGs1Date(cleanedRaw.slice(pos + 2, pos + 8), true);
+            pos += 8;
+            parsedAny = true;
+          } else if (ai2 === '10') {
+            var rest = cleanedRaw.slice(pos + 2);
+            var gsIdx = rest.indexOf('\x1d');
+            if (gsIdx !== -1) {
+              res.batchNo = rest.slice(0, gsIdx).trim().slice(0, 32);
+              pos += 2 + gsIdx + 1;
+            } else {
+              // Check if an unseparated trailing fixed-date AI (11/17 + 6 digits) follows short batch token
+              res.batchNo = rest.trim().slice(0, 32);
+              pos = cleanedRaw.length;
+            }
+            parsedAny = true;
+          } else {
+            break;
+          }
+        }
+        if (parsedAny) {
+          res.isGs1 = true;
+          return res;
+        }
+      }
+
+      // 4. Plain linear barcode (EAN-8 / UPC-A / EAN-13 / GTIN-14 / Code128)
+      var simpleDigits = text.replace(/\s+/g, '');
+      res.gtin = simpleDigits;
+      res.ean13 = (simpleDigits.length === 14 && simpleDigits.charAt(0) === '0') ? simpleDigits.slice(1) : simpleDigits;
+      return res;
+    }
+
+    function parseLocalDateYMD(dateStr) {
+      var clean = String(dateStr || '').trim();
+      var fullM = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (fullM) {
+        return new Date(parseInt(fullM[1], 10), parseInt(fullM[2], 10) - 1, parseInt(fullM[3], 10));
+      }
+      var ymM = clean.match(/^(\d{4})-(\d{2})$/);
+      if (ymM) {
+        return new Date(parseInt(ymM[1], 10), parseInt(ymM[2], 10), 0);
+      }
+      return null;
+    }
+
+    function formatDisplayDate(dateStr) {
+      var d = parseLocalDateYMD(dateStr);
+      if (!d || isNaN(d.getTime())) return '';
+      var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var day = d.getDate();
+      return (day < 10 ? '0' + day : String(day)) + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+    }
+
+    function getExpiryStatus(expDateStr, refDate) {
+      var expDate = parseLocalDateYMD(expDateStr);
+      if (!expDate || isNaN(expDate.getTime())) {
+        return { status: 'none', label: '', cls: '', daysRemaining: null };
+      }
+      var now = refDate instanceof Date ? refDate : new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var diffDays = Math.round((expDate.getTime() - today.getTime()) / 86400000);
+      if (diffDays < 0) {
+        return { status: 'expired', label: 'EXPIRED', cls: 'expiry-badge expired', daysRemaining: diffDays };
+      }
+      if (diffDays <= 15) {
+        var daysText = diffDays === 0 ? 'Today' : (diffDays + (diffDays === 1 ? ' day left' : ' days left'));
+        return { status: 'soon', label: 'Expiring Soon (' + daysText + ')', cls: 'expiry-badge soon', daysRemaining: diffDays };
+      }
+      return { status: 'ok', label: '', cls: '', daysRemaining: diffDays };
+    }
+
+    function extractUnitAndWeight(qtyStr) {
+      var q = String(qtyStr || '').toLowerCase();
+      var liqM = q.match(/(\d+(?:\.\d+)?)\s*(ml|l|ltr|litre|litres|liter|liters)\b/);
+      if (liqM) {
+        var numL = parseFloat(liqM[1]);
+        var uL = liqM[2];
+        var liters = uL === 'ml' ? (numL / 1000) : numL;
+        var liqOpts = UNIT_OPTIONS.liquid;
+        var bestLiq = liqOpts[2].label; // 1L
+        var bestLiqDiff = Infinity;
+        for (var i = 0; i < liqOpts.length; i++) {
+          var diff = Math.abs(liqOpts[i].mult - liters);
+          if (diff < bestLiqDiff) {
+            bestLiqDiff = diff;
+            bestLiq = liqOpts[i].label;
+          }
+        }
+        return { unitType: 'liquid', defaultUnit: bestLiq };
+      }
+      var solM = q.match(/(\d+(?:\.\d+)?)\s*(kg|kgs|kilogram|g|gm|gms|gram|grams)\b/);
+      if (solM) {
+        var numS = parseFloat(solM[1]);
+        var uS = solM[2];
+        var kgs = uS.charAt(0) === 'k' ? numS : (numS / 1000);
+        var solOpts = UNIT_OPTIONS.solid;
+        var bestSol = solOpts[3].label; // 1kg
+        var bestSolDiff = Infinity;
+        for (var j = 0; j < solOpts.length; j++) {
+          var diffS = Math.abs(solOpts[j].mult - kgs);
+          if (diffS < bestSolDiff) {
+            bestSolDiff = diffS;
+            bestSol = solOpts[j].label;
+          }
+        }
+        return { unitType: 'solid', defaultUnit: bestSol };
+      }
+      var packM = q.match(/(\d+)\s*(pcs|pc|pack|packs|pieces|count)\b/);
+      if (packM) {
+        var cnt = parseInt(packM[1], 10);
+        var pOpts = UNIT_OPTIONS.pack;
+        var bestPack = pOpts[0].label;
+        var bestPackDiff = Infinity;
+        for (var k = 0; k < pOpts.length; k++) {
+          var diffP = Math.abs(pOpts[k].mult - cnt);
+          if (diffP < bestPackDiff) {
+            bestPackDiff = diffP;
+            bestPack = pOpts[k].label;
+          }
+        }
+        return { unitType: 'pack', defaultUnit: bestPack };
+      }
+      return { unitType: 'pack', defaultUnit: '1 pc/pack' };
+    }
+
+    function inferUnitTypeFromQuantity(qtyStr) {
+      return extractUnitAndWeight(qtyStr).unitType;
+    }
+
+    function mapOpenFoodFactsCategory(tags, productText) {
+      var tagsStr = Array.isArray(tags) ? tags.join(' ') : String(tags || '');
+      var hay = (tagsStr + ' ' + String(productText || '')).toLowerCase();
+
+      // Dynamic Indian grocery categories for snacks, cold drinks, noodles, chocolates, baby care, sauces, bakery, frozen
+      if (/(biscuit|cookie|rusk|namkeen|bhujia|chips|wafer|kurkure|snack|cracker|khakhra|mixture|sev|popcorn|muffin|cake)/.test(hay)) {
+        return { id: 'biscuits_snacks', label: '🍪 Biscuits & Snacks', isDynamic: true };
+      }
+      if (/(cola|pepsi|coca-cola|sprite|fanta|thums|limca|maaza|frooti|slice|soda|cold drink|soft drink|carbonated|juice|energy drink|red bull|sting|smoothie|lemonade|mineral water|sparkling|beverage)/.test(hay) &&
+          !/(tea|chai|coffee|nescafe|bru|milkshake|lassi|buttermilk|milk)/.test(hay)) {
+        return { id: 'beverages_drinks', label: '🥤 Beverages & Cold Drinks', isDynamic: true };
+      }
+      if (/(noodle|maggi|yippee|ramen|pasta|macaroni|spaghetti|hakka|instant meal|cup noodles)/.test(hay)) {
+        return { id: 'noodles_pasta', label: '🍜 Noodles & Pasta', isDynamic: true };
+      }
+      if (/(chocolate|cadbury|dairy milk|kitkat|5 star|munch|perk|snickers|candy|toffee|sweet|mithai|gulab jamun|rasgulla|lollipop|gems|eclairs)/.test(hay)) {
+        return { id: 'chocolates_sweets', label: '🍫 Chocolates & Sweets', isDynamic: true };
+      }
+      if (/(diaper|pampers|huggies|mamy|cerelac|baby food|baby soap|baby oil|baby shampoo|baby wipe|infant|lactogen|nan pro|baby care)/.test(hay)) {
+        return { id: 'baby_care', label: '👶 Baby Care', isDynamic: true };
+      }
+      if (/(ketchup|tomato sauce|chilli sauce|soya sauce|jam|mayonnaise|mayo|peanut butter|nutella|spread|chutney|pickle|achaar|vinegar)/.test(hay)) {
+        return { id: 'sauces_spreads', label: '🥫 Sauces & Spreads', isDynamic: true };
+      }
+      if (/(bread|bun|pav|toast|croissant|bakery|kulcha|pizza base)/.test(hay)) {
+        return { id: 'bakery_bread', label: '🍞 Bakery & Bread', isDynamic: true };
+      }
+      if (/(ice cream|frozen|kulfi|cornetto|nugget|french fries|mccain)/.test(hay)) {
+        return { id: 'frozen_icecream', label: '🍨 Frozen & Ice Cream', isDynamic: true };
+      }
+
+      // Built-in core categories
+      if (/(milk|dairy|dahi|curd|yogurt|paneer|cheese|butter|lassi|buttermilk|chaach|whitener|condensed)/.test(hay)) {
+        return { id: 'dairy', label: '🥛 Milk & Dairy', isDynamic: false };
+      }
+      if (/(ghee|mustard-oil|sunflower|soyabean|cooking-oil|vegetable-oil|olive-oil|oil|vanaspati)/.test(hay)) {
+        return { id: 'oils', label: '🫗 Oils & Ghee', isDynamic: false };
+      }
+      if (/(flour|atta|wheat|rice|basmati|poha|oats|cereal|vermicelli|corn-flakes|sooji|semolina|besan)/.test(hay)) {
+        return { id: 'grains', label: '🌾 Atta & Rice', isDynamic: false };
+      }
+      if (/(pulse|lentil|daal|dal|bean|rajma|chickpea|chana|moong|urad|masoor|toor|arhar|soya-chunk)/.test(hay)) {
+        return { id: 'pulses', label: '🫘 Pulses / Daal', isDynamic: false };
+      }
+      if (/(almond|badam|cashew|kaju|raisin|kishmish|pistachio|walnut|dates|khajoor|seed|makhana|dry-fruit)/.test(hay)) {
+        return { id: 'dryfruits', label: '🌰 Dry Fruits', isDynamic: false };
+      }
+      if (/(soap|shampoo|toothpaste|tooth-paste|oral|handwash|hair-oil|lotion|cream|face-wash|cosmetic|hygiene)/.test(hay)) {
+        return { id: 'personal', label: '🧼 Soaps & Oral', isDynamic: false };
+      }
+      if (/(detergent|dishwash|cleaner|toilet|floor|antiseptic|scrubber|scrub|mosquito|cleaning|laundry)/.test(hay)) {
+        return { id: 'cleaning', label: '🧽 Cleaning सफाई', isDynamic: false };
+      }
+      if (/(spice|masala|turmeric|haldi|mirch|jeera|salt|sugar|tea|chai|coffee|honey)/.test(hay)) {
+        return { id: 'spices', label: '🧂 Spices & Tea', isDynamic: false };
+      }
+
+      // Derive a clean category from OpenFoodFacts categories_tags if available
+      if (Array.isArray(tags) && tags.length > 0) {
+        var genericSkip = /^(en:)?(foods|groceries|plant-based-foods|plant-based-foods-and-beverages|beverages-and-beverages-preparations|beverages|snacks|meals|condiments|sweet-snacks|salty-snacks)$/;
+        for (var idx = tags.length - 1; idx >= 0; idx--) {
+          var rawTag = String(tags[idx] || '').trim().toLowerCase();
+          if (!rawTag || genericSkip.test(rawTag)) continue;
+          if (/^en:/.test(rawTag) || rawTag.indexOf(':') === -1) {
+            var cleaned = rawTag.replace(/^en:/, '').replace(/-/g, ' ').trim();
+            if (cleaned.length >= 3 && cleaned.length <= 28 && /^[a-z0-9 &]+$/.test(cleaned)) {
+              var titled = cleaned.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+              return {
+                id: slugifyCategoryId(titled),
+                label: pickCategoryEmoji(titled) + ' ' + titled,
+                isDynamic: true
+              };
+            }
+          }
+        }
+      }
+
+      return { id: 'spices', label: '🧂 Spices & Tea', isDynamic: false };
+    }
+
+    function matchBuiltInCatalogByKeywords(productName, brandName) {
+      var query = cleanAddressSegment(String(brandName || '') + ' ' + String(productName || '')).toLowerCase();
+      var tokens = query.split(/[^a-z0-9]+/).filter(function (t) { return t.length >= 3 && !/^(pack|pouches|pouch|litre|liter|grams|indian)$/.test(t); });
+      if (!tokens.length) return null;
+      var bestItem = null;
+      var bestScore = 0;
+      for (var i = 0; i < baseCatalog.length; i++) {
+        var it = baseCatalog[i];
+        var hay = (it.brand + ' ' + it.name + ' ' + it.hindi).toLowerCase();
+        var score = 0;
+        for (var t = 0; t < tokens.length; t++) {
+          if (hay.indexOf(tokens[t]) !== -1) score += 2;
+        }
+        if (brandName && it.brand.toLowerCase() === String(brandName).toLowerCase()) score += 3;
+        if (score > bestScore) {
+          bestScore = score;
+          bestItem = it;
+        }
+      }
+      return bestScore >= 4 ? bestItem : null;
+    }
+
+    function lookupOpenFoodFactsProduct(barcodeCode) {
+      if (!barcodeCode || typeof navigator === 'undefined' || !navigator.onLine) {
+        return Promise.resolve(null);
+      }
+      var url = 'https://world.openfoodfacts.org/api/v0/product/' + encodeURIComponent(barcodeCode) + '.json';
+      return fetchJsonWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 4500)
+        .then(function (data) {
+          if (!data || data.status !== 1 || !data.product) return null;
+          var p = data.product;
+          var pName = cleanAddressSegment(p.product_name || p.product_name_en || p.generic_name || '');
+          var pBrand = cleanAddressSegment((p.brands || '').split(',')[0] || '');
+          if (!pName && !pBrand) return null;
+          var fullTitle = (pBrand && pName.toLowerCase().indexOf(pBrand.toLowerCase()) === -1)
+            ? (pBrand + ' ' + pName)
+            : (pName || pBrand);
+          var qtyText = cleanAddressSegment(p.quantity || '');
+          if (qtyText && fullTitle.toLowerCase().indexOf(qtyText.toLowerCase()) === -1) {
+            fullTitle += ' ' + qtyText;
+          }
+          var unitMeta = extractUnitAndWeight(qtyText || fullTitle);
+          var catMeta = mapOpenFoodFactsCategory(p.categories_tags, fullTitle);
+          var catalogHint = matchBuiltInCatalogByKeywords(pName, pBrand);
+          var useHintCat = catalogHint && !catMeta.isDynamic;
+          return {
+            name: fullTitle,
+            brand: pBrand || (catalogHint ? catalogHint.brand : 'Loose / Kirana'),
+            category: useHintCat ? catalogHint.category : catMeta.id,
+            categoryLabel: useHintCat ? '' : catMeta.label,
+            unitType: (catalogHint && !qtyText) ? catalogHint.unitType : unitMeta.unitType,
+            defaultUnit: (catalogHint && !qtyText) ? catalogHint.defaultUnit : unitMeta.defaultUnit,
+            mrp: catalogHint ? catalogHint.mrp : 0,
+            buyingPrice: catalogHint ? catalogHint.shopRate : 0,
+            hindi: catalogHint ? catalogHint.hindi : ''
+          };
+        })
+        .catch(function () { return null; });
+    }
+
+    function openAddItemWithPrefill(prefillData) {
+      var form = document.getElementById('addItemForm');
+      if (form) form.reset();
+
+      var data = prefillData || {};
+      var barcodeVal = data.barcode || '';
+      document.getElementById('newItemBarcode').value = barcodeVal;
+
+      var badgeEl = document.getElementById('scannedBarcodeBadge');
+      var badgeTextEl = document.getElementById('scannedBarcodeText');
+      if (barcodeVal) {
+        badgeTextEl.textContent = 'Barcode / GTIN: ' + barcodeVal;
+        badgeEl.classList.add('visible');
+      } else {
+        badgeTextEl.textContent = 'Barcode: —';
+        badgeEl.classList.remove('visible');
+      }
+
+      var customCatInput = document.getElementById('newItemCustomCategory');
+      if (customCatInput) customCatInput.value = '';
+
+      var catResult = null;
+      if (data.category || data.categoryLabel) {
+        catResult = ensureCategoryExists(data.category || '', data.categoryLabel || '');
+      } else {
+        populateAddCategoryDropdown();
+      }
+
+      document.getElementById('newItemName').value = data.name || '';
+      document.getElementById('newItemHindi').value = data.hindi || '';
+      document.getElementById('newItemBrand').value = data.brand || 'Loose / Kirana';
+      if (catResult && catResult.category) {
+        document.getElementById('newItemCategory').value = catResult.category.id;
+        if (barcodeVal || catResult.created) {
+          state.filters.category = catResult.category.id;
+          state.filters.expiryOnly = false;
+          renderCategoryChips();
+          renderItems();
+        }
+      }
+      var resolvedUnitType = data.unitType || 'solid';
+      document.getElementById('newItemUnitType').value = resolvedUnitType;
+      populateDefaultUnitDropdown(resolvedUnitType, data.defaultUnit || '');
+      document.getElementById('newItemMrp').value = data.mrp > 0 ? data.mrp : '';
+      document.getElementById('newItemShop').value = data.buyingPrice > 0 ? data.buyingPrice : '';
+      document.getElementById('newItemMfgDate').value = data.mfgDate || '';
+      document.getElementById('newItemExpDate').value = data.expDate || '';
+      document.getElementById('newItemBatchNo').value = data.batchNo || '';
+
+      var optDetails = document.getElementById('addItemOptionalDetails');
+      if (optDetails) {
+        optDetails.open = !!(data.mfgDate || data.expDate || data.batchNo);
+      }
+
+      openModal('addItemModal');
+
+      setTimeout(function () {
+        var targetEl = barcodeVal ? document.getElementById('newItemShop') : document.getElementById('newItemName');
+        if (targetEl) {
+          targetEl.focus();
+          if (typeof targetEl.select === 'function' && targetEl.value) {
+            targetEl.select();
+          }
+        }
+      }, 45);
+    }
+
+    function processScannedBarcode(rawText) {
+      var parsed = parseGs1BarcodePayload(rawText);
+      var lookupKeys = normalizeBarcodeLookupKeys(parsed.ean13 || parsed.gtin || parsed.raw);
+      var primaryCode = lookupKeys[0] || String(rawText || '').trim();
+      if (!primaryCode) {
+        showToast('Could not read barcode — try again');
+        return Promise.resolve(null);
+      }
+
+      // 1. Check localStorage custom_barcode_catalog first (100% offline cache)
+      var customCatalog = loadCustomBarcodeCatalog();
+      var cachedRecord = null;
+      for (var k = 0; k < lookupKeys.length; k++) {
+        if (customCatalog[lookupKeys[k]]) {
+          cachedRecord = customCatalog[lookupKeys[k]];
+          break;
+        }
+      }
+
+      if (cachedRecord) {
+        var ensuredCacheCat = ensureCategoryExists(cachedRecord.category || 'spices', cachedRecord.categoryLabel || '');
+        var prefillFromCache = {
+          barcode: primaryCode,
+          name: cachedRecord.name,
+          hindi: cachedRecord.hindi || '',
+          brand: cachedRecord.brand || 'Loose / Kirana',
+          category: ensuredCacheCat.category.id,
+          categoryLabel: ensuredCacheCat.category.label,
+          unitType: cachedRecord.unitType || 'pack',
+          defaultUnit: cachedRecord.defaultUnit || '',
+          mrp: cachedRecord.mrp || 0,
+          buyingPrice: cachedRecord.buyingPrice || cachedRecord.shopRate || 0,
+          mfgDate: parsed.mfgDate || cachedRecord.mfgDate || '',
+          expDate: parsed.expDate || cachedRecord.expDate || '',
+          batchNo: parsed.batchNo || cachedRecord.batchNo || ''
+        };
+        saveToCustomBarcodeCatalog(primaryCode, prefillFromCache);
+        openAddItemWithPrefill(prefillFromCache);
+        showToast('✅ Loaded saved barcode: ' + (prefillFromCache.name || primaryCode), true);
+        return Promise.resolve(prefillFromCache);
+      }
+
+      // 2. Check built-in 432-item catalog via BUILTIN_BARCODE_MAP
+      var mappedItem = null;
+      for (var m = 0; m < lookupKeys.length; m++) {
+        var mappedId = BUILTIN_BARCODE_MAP[lookupKeys[m]];
+        if (mappedId) {
+          mappedItem = getItemById(mappedId);
+          if (mappedItem) break;
+        }
+      }
+
+      if (mappedItem) {
+        var prefillFromBuiltin = {
+          barcode: primaryCode,
+          name: mappedItem.name,
+          hindi: mappedItem.hindi || '',
+          brand: mappedItem.brand,
+          category: mappedItem.category,
+          unitType: mappedItem.unitType,
+          defaultUnit: mappedItem.defaultUnit || '',
+          mrp: mappedItem.mrp,
+          buyingPrice: mappedItem.shopRate,
+          mfgDate: parsed.mfgDate || '',
+          expDate: parsed.expDate || '',
+          batchNo: parsed.batchNo || ''
+        };
+        saveToCustomBarcodeCatalog(primaryCode, prefillFromBuiltin);
+        openAddItemWithPrefill(prefillFromBuiltin);
+        showToast('✅ Matched catalog: ' + mappedItem.name, true);
+        return Promise.resolve(prefillFromBuiltin);
+      }
+
+      // 3. Query OpenFoodFacts API when online, auto-creating any new Indian grocery category
+      var offCode = parsed.ean13 || parsed.gtin || primaryCode;
+      return lookupOpenFoodFactsProduct(offCode).then(function (offData) {
+        var catId = (offData && offData.category) ? offData.category : 'spices';
+        var catLbl = (offData && offData.categoryLabel) ? offData.categoryLabel : '';
+        var catInfo = ensureCategoryExists(catId, catLbl);
+        var finalPrefill = {
+          barcode: primaryCode,
+          name: (offData && offData.name) ? offData.name : ('Scanned Item (' + primaryCode.slice(-6) + ')'),
+          hindi: (offData && offData.hindi) ? offData.hindi : '',
+          brand: (offData && offData.brand) ? offData.brand : 'Loose / Kirana',
+          category: catInfo.category.id,
+          categoryLabel: catInfo.category.label,
+          unitType: (offData && offData.unitType) ? offData.unitType : 'pack',
+          defaultUnit: (offData && offData.defaultUnit) ? offData.defaultUnit : '1 pc/pack',
+          mrp: (offData && offData.mrp > 0) ? offData.mrp : '',
+          buyingPrice: (offData && offData.buyingPrice > 0) ? offData.buyingPrice : '',
+          mfgDate: parsed.mfgDate || '',
+          expDate: parsed.expDate || '',
+          batchNo: parsed.batchNo || ''
+        };
+        saveToCustomBarcodeCatalog(primaryCode, finalPrefill);
+        openAddItemWithPrefill(finalPrefill);
+        var toastMsg = offData
+          ? ('🌐 ' + finalPrefill.name + (catInfo.created ? (' · Created "' + stripCategoryEmoji(catInfo.category.label) + '"') : ''))
+          : ('📷 Scanned ' + primaryCode + ' — enter Buying Price');
+        showToast(toastMsg, !!offData);
+        return finalPrefill;
+      });
+    }
+
+    function updateTorchButtonUI() {
+      var btn = document.getElementById('btnToggleTorch');
+      if (!btn) return;
+      btn.classList.toggle('active', !!scannerTorchOn);
+      btn.textContent = scannerTorchOn ? '🔦 Flashlight: ON' : '🔦 Flashlight: Off';
+    }
+
+    function stopBarcodeScanner() {
+      scannerTorchOn = false;
+      updateTorchButtonUI();
+      if (!scannerHtml5Instance) return Promise.resolve();
+      var inst = scannerHtml5Instance;
+      scannerHtml5Instance = null;
+      try {
+        return Promise.resolve(inst.stop()).then(function () {
+          try { inst.clear(); } catch (e) {}
+        }).catch(function () {
+          try { inst.clear(); } catch (e) {}
+        });
+      } catch (e) {
+        return Promise.resolve();
+      }
+    }
+
+    function ensureHtml5QrcodeScript() {
+      if (typeof Html5Qrcode !== 'undefined') return Promise.resolve(true);
+      if (typeof navigator === 'undefined' || !navigator.onLine) return Promise.resolve(false);
+      return new Promise(function (resolve) {
+        var s = document.createElement('script');
+        s.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+        s.async = true;
+        var timer = setTimeout(function () { resolve(typeof Html5Qrcode !== 'undefined'); }, 4500);
+        s.onload = function () { clearTimeout(timer); resolve(typeof Html5Qrcode !== 'undefined'); };
+        s.onerror = function () { clearTimeout(timer); resolve(false); };
+        if (document.head) document.head.appendChild(s);
+        else resolve(false);
+      });
+    }
+
+    function openBarcodeScannerModal() {
+      var statusEl = document.getElementById('scannerStatusText');
+      var manualIn = document.getElementById('manualBarcodeInput');
+      if (manualIn) manualIn.value = '';
+      if (statusEl) statusEl.textContent = 'Starting camera...';
+      scannerTorchOn = false;
+      scannerBusy = false;
+      updateTorchButtonUI();
+      openModal('barcodeScannerModal');
+
+      ensureHtml5QrcodeScript().then(function (loaded) {
+        var modal = document.getElementById('barcodeScannerModal');
+        if (!modal || !modal.classList.contains('open')) return;
+        if (!loaded || typeof Html5Qrcode === 'undefined') {
+          if (statusEl) statusEl.textContent = 'Camera scanner offline — enter barcode or paste GS1 QR below';
+          if (manualIn) manualIn.focus();
+          return;
+        }
+        try {
+          var formats;
+          if (typeof Html5QrcodeSupportedFormats !== 'undefined') {
+            formats = [
+              Html5QrcodeSupportedFormats.QR_CODE,
+              Html5QrcodeSupportedFormats.DATA_MATRIX,
+              Html5QrcodeSupportedFormats.EAN_13,
+              Html5QrcodeSupportedFormats.EAN_8,
+              Html5QrcodeSupportedFormats.UPC_A,
+              Html5QrcodeSupportedFormats.UPC_E,
+              Html5QrcodeSupportedFormats.CODE_128,
+              Html5QrcodeSupportedFormats.CODE_39,
+              Html5QrcodeSupportedFormats.ITF
+            ].filter(Boolean);
+          }
+          scannerHtml5Instance = new Html5Qrcode('barcodeReader', formats ? { formatsToSupport: formats, verbose: false } : false);
+          scannerHtml5Instance.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 250, height: 170 } },
+            function (decodedText) {
+              if (scannerBusy) return;
+              scannerBusy = true;
+              if (statusEl) statusEl.textContent = 'Code detected — looking up product...';
+              stopBarcodeScanner().then(function () {
+                closeModal('barcodeScannerModal');
+                processScannedBarcode(decodedText);
+              });
+            },
+            function () {}
+          ).then(function () {
+            if (statusEl) statusEl.textContent = 'Camera ready — scan Barcode or GS1 QR';
+          }).catch(function () {
+            if (statusEl) statusEl.textContent = 'Camera unavailable — enter barcode or paste GS1 QR below';
+            if (manualIn) manualIn.focus();
+          });
+        } catch (err) {
+          if (statusEl) statusEl.textContent = 'Enter barcode or paste GS1 QR string below';
+        }
+      });
+    }
+
+    function toggleScannerTorch() {
+      if (!scannerHtml5Instance) {
+        showToast('Start camera to use flashlight');
+        return;
+      }
+      var nextTorch = !scannerTorchOn;
+      try {
+        var caps = typeof scannerHtml5Instance.getRunningTrackCapabilities === 'function'
+          ? scannerHtml5Instance.getRunningTrackCapabilities()
+          : null;
+        if (caps && !caps.torch) {
+          showToast('Flashlight not supported on this camera');
+          return;
+        }
+        Promise.resolve(scannerHtml5Instance.applyVideoConstraints({
+          advanced: [{ torch: nextTorch }]
+        })).then(function () {
+          scannerTorchOn = nextTorch;
+          updateTorchButtonUI();
+        }).catch(function () {
+          showToast('Flashlight unavailable on this device');
+        });
+      } catch (e) {
+        showToast('Flashlight unavailable on this device');
+      }
     }
 
     function buildCardInnerHTML(item) {
@@ -5448,6 +6863,26 @@
         ? '<span class="rate-badge down" title="Rate dropped in latest update">↓</span>'
         : (rateDir === 'up' ? '<span class="rate-badge up" title="Rate increased in latest update">↑</span>' : '');
 
+      var expInfo = getExpiryStatus(item.expDate);
+      var mfgFormatted = formatDisplayDate(item.mfgDate);
+      var expFormatted = formatDisplayDate(item.expDate);
+      var batchRowParts = [];
+      if (item.batchNo) {
+        batchRowParts.push('<span class="batch-meta-pill">Batch: ' + escapeHtml(item.batchNo) + '</span>');
+      }
+      if (mfgFormatted) {
+        batchRowParts.push('<span class="batch-meta-pill">Mfg: ' + escapeHtml(mfgFormatted) + '</span>');
+      }
+      if (expFormatted) {
+        batchRowParts.push('<span class="batch-meta-pill">Exp: ' + escapeHtml(expFormatted) + '</span>');
+      }
+      if (expInfo.status === 'expired' || expInfo.status === 'soon') {
+        batchRowParts.push('<span class="' + expInfo.cls + '">' + escapeHtml(expInfo.label) + '</span>');
+      }
+      var batchRowHtml = batchRowParts.length > 0
+        ? '<div class="item-batch-row tabular">' + batchRowParts.join('') + '</div>'
+        : '';
+
       return (
         '<div class="card-top">' +
           '<div class="item-title-block">' +
@@ -5457,6 +6892,7 @@
               '<span class="mrp-strike">MRP ' + formatINR(rates.mrpUnit) + unitSuffix + '</span>' +
               (savePct > 0 ? '<span class="save-inline">· ' + savePct + '% off</span>' : '') +
             '</div>' +
+            batchRowHtml +
           '</div>' +
           '<button type="button" class="edit-price-btn" data-edit-item="' + item.id + '" title="Edit Local Shop Rate" aria-label="Edit price for ' + escapeHtml(item.name) + '">✏️</button>' +
         '</div>' +
@@ -5478,6 +6914,7 @@
     function renderItems() {
       var grid = document.getElementById('itemsGrid');
       var countEl = document.getElementById('resultsCount');
+      renderExpiryAlertSummary();
       var items = getFilteredItems();
 
       countEl.textContent = 'Showing ' + items.length + ' of ' + getAllItems().length + ' items';
@@ -5501,6 +6938,7 @@
     }
 
     function updateSingleCardDOM(itemId) {
+      renderExpiryAlertSummary();
       var item = getItemById(itemId);
       var card = document.getElementById('card_' + itemId);
       if (!item || !card) return;
@@ -5543,7 +6981,10 @@
           qty: cartItem.qty,
           unitShopPrice: roundPrice(rates.shopUnit * mult),
           lineMrp: lineMrp,
-          lineShop: lineShop
+          lineShop: lineShop,
+          batchNo: item.batchNo || '',
+          expDate: item.expDate || '',
+          mfgDate: item.mfgDate || ''
         });
       }
 
@@ -5609,11 +7050,26 @@
       }
 
       var rowsHtml = summary.entries.map(function (entry, idx) {
+        var metaBits = [];
+        if (entry.batchNo) metaBits.push('Batch: ' + escapeHtml(entry.batchNo));
+        var mfgLabel = formatDisplayDate(entry.mfgDate);
+        if (mfgLabel) metaBits.push('Mfg: ' + escapeHtml(mfgLabel));
+        var expLabel = formatDisplayDate(entry.expDate);
+        if (expLabel) metaBits.push('Exp: ' + escapeHtml(expLabel));
+        var expInfo = getExpiryStatus(entry.expDate);
+        var expTag = (expInfo.status === 'expired' || expInfo.status === 'soon')
+          ? ' <span class="' + expInfo.cls + '">' + escapeHtml(expInfo.label) + '</span>'
+          : '';
+        var metaLineHtml = (metaBits.length > 0 || expTag)
+          ? '<div style="font-size:10.5px; color:#64748B;">' + metaBits.join(' · ') + expTag + '</div>'
+          : '';
+
         return (
           '<tr>' +
             '<td>' +
               '<div><strong>' + (idx + 1) + '. ' + escapeHtml(entry.name) + '</strong></div>' +
               '<div style="font-size:11px; color:#475569;">' + escapeHtml(entry.unitLabel) + ' × ' + entry.qty + ' @ ' + formatINR(entry.unitShopPrice) + '</div>' +
+              metaLineHtml +
               '<div class="receipt-item-controls">' +
                 '<button type="button" class="mini-btn" data-bill-qty="-1" data-bill-id="' + entry.id + '">−</button>' +
                 '<span style="font-size:11.5px; font-weight:700; min-width:16px; text-align:center;">' + entry.qty + '</span>' +
@@ -5721,6 +7177,9 @@
     function closeModal(id) {
       var el = document.getElementById(id);
       if (el) el.classList.remove('open');
+      if (id === 'barcodeScannerModal') {
+        stopBarcodeScanner();
+      }
       if (id === 'billModal') {
         clearCartArmed = false;
         var clearBtn = document.getElementById('btnClearCart');
@@ -5734,10 +7193,24 @@
       var suffix = getBaseUnitSuffix(item.unitType);
       document.getElementById('editItemId').value = item.id;
       document.getElementById('editItemName').value = item.name;
+      populateEditCategoryDropdown();
+      var editCatSel = document.getElementById('editItemCategory');
+      if (editCatSel && item.category) {
+        editCatSel.value = item.category;
+      }
+      var editCustomCat = document.getElementById('editItemCustomCategory');
+      if (editCustomCat) editCustomCat.value = '';
       document.getElementById('editMrpLabel').textContent = 'Base MRP (₹' + suffix + ')';
-      document.getElementById('editShopLabel').textContent = 'Local Shop Rate (₹' + suffix + ')';
+      document.getElementById('editShopLabel').textContent = 'Buying Price (खरीद मूल्य ₹' + suffix + ')';
       document.getElementById('editItemMrp').value = item.mrp;
       document.getElementById('editItemShop').value = item.shopRate;
+      document.getElementById('editItemMfgDate').value = item.mfgDate || '';
+      document.getElementById('editItemExpDate').value = item.expDate || '';
+      document.getElementById('editItemBatchNo').value = item.batchNo || '';
+      var editOpt = document.getElementById('editItemOptionalDetails');
+      if (editOpt) {
+        editOpt.open = !!(item.mfgDate || item.expDate || item.batchNo);
+      }
 
       var delBtn = document.getElementById('btnDeleteCustomItem');
       var resetBtn = document.getElementById('btnResetItemPrice');
@@ -5780,11 +7253,50 @@
         .replace(/'/g, '&#39;');
     }
 
+    function buildCategoryOptionsHtml() {
+      var opts = getAllCategories()
+        .filter(function (c) { return c.id !== 'ALL'; })
+        .map(function (c) {
+          return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.label) + '</option>';
+        });
+      opts.push('<option value="__custom__">➕ Create New Category...</option>');
+      return opts.join('');
+    }
+
     function populateAddCategoryDropdown() {
       var select = document.getElementById('newItemCategory');
-      select.innerHTML = CATEGORIES.filter(function (c) { return c.id !== 'ALL'; }).map(function (c) {
-        return '<option value="' + c.id + '">' + escapeHtml(c.label) + '</option>';
+      if (!select) return;
+      var prev = select.value;
+      select.innerHTML = buildCategoryOptionsHtml();
+      if (prev && Array.prototype.some.call(select.options || [], function (o) { return o.value === prev; })) {
+        select.value = prev;
+      }
+    }
+
+    function populateEditCategoryDropdown() {
+      var select = document.getElementById('editItemCategory');
+      if (!select) return;
+      var prev = select.value;
+      select.innerHTML = buildCategoryOptionsHtml();
+      if (prev && Array.prototype.some.call(select.options || [], function (o) { return o.value === prev; })) {
+        select.value = prev;
+      }
+    }
+
+    function populateDefaultUnitDropdown(unitType, preferredUnit) {
+      var sel = document.getElementById('newItemDefaultUnit');
+      if (!sel) return;
+      var opts = UNIT_OPTIONS[unitType] || UNIT_OPTIONS.pack;
+      sel.innerHTML = opts.map(function (o) {
+        return '<option value="' + escapeHtml(o.label) + '">' + escapeHtml(o.label) + '</option>';
       }).join('');
+      var target = preferredUnit;
+      var hasTarget = target && opts.some(function (o) { return o.label === target; });
+      if (hasTarget) {
+        sel.value = target;
+      } else {
+        sel.value = unitType === 'solid' ? '1kg' : (unitType === 'liquid' ? '1L' : opts[0].label);
+      }
     }
 
     /* =========================================================================
@@ -5802,7 +7314,7 @@
 
       // Topbar buttons
       document.getElementById('btnRefreshAll').addEventListener('click', function () {
-        state.filters = { search: '', category: 'ALL', brand: 'ALL', size: 'ALL' };
+        state.filters = { search: '', category: 'ALL', brand: 'ALL', size: 'ALL', expiryOnly: false };
         document.getElementById('searchInput').value = '';
         document.getElementById('btnClearSearch').classList.remove('visible');
         renderBrandDropdown();
@@ -5816,9 +7328,31 @@
       });
 
       document.getElementById('btnOpenAddItem').addEventListener('click', function () {
-        document.getElementById('addItemForm').reset();
-        document.getElementById('newItemBrand').value = 'Loose / Kirana';
-        openModal('addItemModal');
+        openAddItemWithPrefill({});
+      });
+
+      document.getElementById('btnOpenScanner').addEventListener('click', openBarcodeScannerModal);
+      document.getElementById('btnSearchBarScan').addEventListener('click', openBarcodeScannerModal);
+      document.getElementById('btnAddModalScan').addEventListener('click', function () {
+        closeModal('addItemModal');
+        openBarcodeScannerModal();
+      });
+      document.getElementById('btnCloseScanner').addEventListener('click', function () {
+        closeModal('barcodeScannerModal');
+      });
+      document.getElementById('btnToggleTorch').addEventListener('click', toggleScannerTorch);
+      document.getElementById('btnClearScannedBarcode').addEventListener('click', function () {
+        document.getElementById('newItemBarcode').value = '';
+        document.getElementById('scannedBarcodeBadge').classList.remove('visible');
+      });
+      document.getElementById('manualBarcodeForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var raw = document.getElementById('manualBarcodeInput').value.trim();
+        if (!raw) return;
+        stopBarcodeScanner().then(function () {
+          closeModal('barcodeScannerModal');
+          processScannedBarcode(raw);
+        });
       });
 
       document.getElementById('btnMarketRates').addEventListener('click', function () {
@@ -6160,7 +7694,7 @@
       itemsGrid.addEventListener('click', function (e) {
         var resetBtn = e.target.closest('#btnResetFiltersEmpty');
         if (resetBtn) {
-          state.filters = { search: '', category: 'ALL', brand: 'ALL', size: 'ALL' };
+          state.filters = { search: '', category: 'ALL', brand: 'ALL', size: 'ALL', expiryOnly: false };
           searchInput.value = '';
           clearSearchBtn.classList.remove('visible');
           renderBrandDropdown();
@@ -6184,6 +7718,13 @@
         }
       });
 
+      document.getElementById('expiryAlertSummaryBar').addEventListener('click', function (e) {
+        var btn = e.target.closest('#btnToggleExpiryFilter');
+        if (!btn) return;
+        state.filters.expiryOnly = !state.filters.expiryOnly;
+        renderItems();
+      });
+
       itemsGrid.addEventListener('change', function (e) {
         var unitSel = e.target.closest('[data-unit-item]');
         if (unitSel) {
@@ -6195,13 +7736,49 @@
       document.getElementById('editItemMrp').addEventListener('input', updateEditPreview);
       document.getElementById('editItemShop').addEventListener('input', updateEditPreview);
 
+      document.getElementById('editItemCategory').addEventListener('change', function (e) {
+        if (e.target.value === '__custom__') {
+          var customIn = document.getElementById('editItemCustomCategory');
+          if (customIn) customIn.focus();
+        }
+      });
+
+      document.getElementById('newItemCategory').addEventListener('change', function (e) {
+        if (e.target.value === '__custom__') {
+          var customIn = document.getElementById('newItemCustomCategory');
+          if (customIn) customIn.focus();
+        }
+      });
+
+      document.getElementById('newItemUnitType').addEventListener('change', function (e) {
+        populateDefaultUnitDropdown(e.target.value, '');
+      });
+
       document.getElementById('editItemForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var id = document.getElementById('editItemId').value;
         var name = document.getElementById('editItemName').value.trim();
         var mrp = parseFloat(document.getElementById('editItemMrp').value);
         var shopRate = parseFloat(document.getElementById('editItemShop').value);
+        var mfgDate = document.getElementById('editItemMfgDate').value.trim();
+        var expDate = document.getElementById('editItemExpDate').value.trim();
+        var batchNo = document.getElementById('editItemBatchNo').value.trim();
+        var customCatRaw = document.getElementById('editItemCustomCategory').value.trim();
+        var selectedCat = document.getElementById('editItemCategory').value;
         if (!name || isNaN(mrp) || isNaN(shopRate)) return;
+
+        var resolvedCatId = selectedCat;
+        var resolvedCatLabel = '';
+        if (customCatRaw) {
+          var ensured = ensureCategoryExists(customCatRaw, customCatRaw);
+          resolvedCatId = ensured.category.id;
+          resolvedCatLabel = ensured.category.label;
+        } else if (resolvedCatId === '__custom__' || !resolvedCatId) {
+          resolvedCatId = 'spices';
+        } else {
+          var existingC = findExistingCategory(resolvedCatId);
+          if (existingC) resolvedCatLabel = existingC.label;
+        }
 
         var customIdx = -1;
         for (var i = 0; i < state.customItems.length; i++) {
@@ -6212,17 +7789,51 @@
         }
         if (customIdx !== -1) {
           state.customItems[customIdx].name = name;
+          state.customItems[customIdx].category = resolvedCatId;
           state.customItems[customIdx].mrp = mrp;
           state.customItems[customIdx].shopRate = shopRate;
+          state.customItems[customIdx].mfgDate = mfgDate;
+          state.customItems[customIdx].expDate = expDate;
+          state.customItems[customIdx].batchNo = batchNo;
+          if (state.customItems[customIdx].barcode) {
+            saveToCustomBarcodeCatalog(state.customItems[customIdx].barcode, {
+              barcode: state.customItems[customIdx].barcode,
+              name: name,
+              hindi: state.customItems[customIdx].hindi,
+              brand: state.customItems[customIdx].brand,
+              category: resolvedCatId,
+              categoryLabel: resolvedCatLabel,
+              unitType: state.customItems[customIdx].unitType,
+              defaultUnit: state.customItems[customIdx].defaultUnit,
+              mrp: mrp,
+              buyingPrice: shopRate,
+              shopRate: shopRate,
+              mfgDate: mfgDate,
+              expDate: expDate,
+              batchNo: batchNo
+            });
+          }
         } else {
-          state.priceOverrides[id] = { name: name, mrp: mrp, shopRate: shopRate, userEdited: true };
+          var prevOv = state.priceOverrides[id] || {};
+          state.priceOverrides[id] = {
+            name: name,
+            category: resolvedCatId,
+            mrp: mrp,
+            shopRate: shopRate,
+            mfgDate: mfgDate,
+            expDate: expDate,
+            batchNo: batchNo,
+            barcode: prevOv.barcode || '',
+            userEdited: true
+          };
           delete state.rateChangeFlags[id];
         }
         saveState();
-        updateSingleCardDOM(id);
+        renderCategoryChips();
+        renderItems();
         renderCartSummary();
         closeModal('editItemModal');
-        showToast('💾 Price updated for ' + name);
+        showToast('💾 Price & batch details updated for ' + name);
       });
 
       document.getElementById('btnResetItemPrice').addEventListener('click', function () {
@@ -6254,14 +7865,31 @@
         var name = document.getElementById('newItemName').value.trim();
         var hindi = document.getElementById('newItemHindi').value.trim();
         var brand = document.getElementById('newItemBrand').value.trim() || 'Loose / Kirana';
-        var category = document.getElementById('newItemCategory').value;
+        var selectedCat = document.getElementById('newItemCategory').value;
+        var customCatInput = document.getElementById('newItemCustomCategory').value.trim();
         var unitType = document.getElementById('newItemUnitType').value;
+        var selectedDefaultUnit = document.getElementById('newItemDefaultUnit').value;
         var mrp = parseFloat(document.getElementById('newItemMrp').value);
         var shopRate = parseFloat(document.getElementById('newItemShop').value);
+        var mfgDate = document.getElementById('newItemMfgDate').value.trim();
+        var expDate = document.getElementById('newItemExpDate').value.trim();
+        var batchNo = document.getElementById('newItemBatchNo').value.trim();
+        var barcode = document.getElementById('newItemBarcode').value.trim();
         if (!name || isNaN(mrp) || isNaN(shopRate)) return;
 
-        var defaultUnit = unitType === 'solid' ? '1kg' : (unitType === 'liquid' ? '1L' : '1 pc/pack');
-        state.customItems.unshift({
+        var catInfo;
+        if (customCatInput) {
+          catInfo = ensureCategoryExists(customCatInput, customCatInput);
+        } else if (selectedCat && selectedCat !== '__custom__') {
+          catInfo = ensureCategoryExists(selectedCat, '');
+        } else {
+          var guessed = mapOpenFoodFactsCategory([], brand + ' ' + name + ' ' + hindi);
+          catInfo = ensureCategoryExists(guessed.id, guessed.label);
+        }
+        var category = catInfo.category.id;
+
+        var defaultUnit = selectedDefaultUnit || (unitType === 'solid' ? '1kg' : (unitType === 'liquid' ? '1L' : '1 pc/pack'));
+        var newEntry = {
           id: 'custom_' + Date.now(),
           category: category,
           brand: brand,
@@ -6271,13 +7899,42 @@
           mrp: mrp,
           shopRate: shopRate,
           defaultUnit: defaultUnit,
+          mfgDate: mfgDate,
+          expDate: expDate,
+          batchNo: batchNo,
+          barcode: barcode,
           isCustom: true
-        });
+        };
+        state.customItems.unshift(newEntry);
+        state.selectedUnits[newEntry.id] = defaultUnit;
+        if (barcode) {
+          saveToCustomBarcodeCatalog(barcode, {
+            barcode: barcode,
+            name: name,
+            hindi: hindi,
+            brand: brand,
+            category: category,
+            categoryLabel: catInfo.category.label,
+            unitType: unitType,
+            defaultUnit: defaultUnit,
+            mrp: mrp,
+            buyingPrice: shopRate,
+            shopRate: shopRate,
+            mfgDate: mfgDate,
+            expDate: expDate,
+            batchNo: batchNo
+          });
+        }
+        if (barcode || catInfo.created || (state.filters.category !== 'ALL' && state.filters.category !== category)) {
+          state.filters.category = category;
+        }
+        state.filters.expiryOnly = false;
         saveState();
         renderBrandDropdown();
+        renderCategoryChips();
         renderItems();
         closeModal('addItemModal');
-        showToast('✅ Added "' + name + '" to catalog');
+        showToast('✅ Added "' + name + '" to ' + stripCategoryEmoji(catInfo.category.label), true);
       });
 
       // Cart Bar & Thermal Bill Modal
@@ -6414,6 +8071,8 @@
     function init() {
       loadState();
       populateAddCategoryDropdown();
+      populateEditCategoryDropdown();
+      populateDefaultUnitDropdown('solid', '1kg');
       updateAddressUI();
       generateNearbyStoresForArea(state.addressLabel, state.sectorTag);
       updateOnlineStatusUI();
