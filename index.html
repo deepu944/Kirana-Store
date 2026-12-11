@@ -401,6 +401,69 @@
       color: var(--primary);
     }
 
+    .gps-controls-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .gps-precision-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .gps-precision-pill.visible {
+      display: inline-flex;
+    }
+
+    .gps-precision-pill.precision-pinpoint {
+      background: #DCFCE7;
+      border-color: #86EFAC;
+      color: #166534;
+    }
+
+    .gps-precision-pill.precision-coarse {
+      background: #FEF3C7;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+    .gps-recalibrate-btn {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .gps-recalibrate-btn.visible {
+      display: inline-flex;
+    }
+
+    .gps-recalibrate-btn:hover {
+      background: #F1F5F9;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
     .gps-pill {
       display: inline-flex;
       align-items: center;
@@ -814,6 +877,126 @@
       background: #ECFDF5;
       border-color: var(--primary);
       color: var(--primary);
+    }
+
+    .store-directions-link {
+      text-decoration: none;
+      background: #EFF6FF;
+      border-color: #93C5FD;
+      color: #1D4ED8;
+    }
+
+    .store-directions-link:hover {
+      background: #DBEAFE;
+      border-color: #2563EB;
+      color: #1E40AF;
+    }
+
+    .nearby-stores-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 8px 1px 2px;
+      margin-top: 7px;
+      border-top: 1px solid #F1F5F9;
+      scrollbar-width: thin;
+    }
+
+    .nearby-stores-strip:empty {
+      display: none;
+    }
+
+    .store-card {
+      flex: 0 0 218px;
+      min-width: 205px;
+      max-width: 240px;
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .store-card:hover {
+      border-color: #86EFAC;
+      background: #F0FDF4;
+    }
+
+    .store-card.active {
+      border-color: var(--primary);
+      background: #ECFDF5;
+      box-shadow: 0 1px 4px rgba(6, 95, 70, 0.12);
+    }
+
+    .store-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .store-card-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .store-card-dist {
+      flex-shrink: 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #065F46;
+      background: #D1FAE5;
+      padding: 1px 6px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .store-card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .store-card-meta {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .store-card-dir-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid #93C5FD;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .store-card-dir-btn:hover {
+      background: #DBEAFE;
+      border-color: #2563EB;
     }
 
     /* Compact Search & Filter Bar */
@@ -2075,15 +2258,21 @@
         font-size: 11px;
         gap: 4px;
       }
+      .gps-precision-pill,
+      .gps-recalibrate-btn {
+        height: 24px;
+        padding: 0 7px;
+        font-size: 10px;
+      }
       #gpsPillLabel {
         font-size: 0;
       }
       #gpsPillLabel::after {
-        content: '📍 Detect';
+        content: '📍 Detect GPS';
         font-size: 11px;
       }
       .gps-pill.locating #gpsPillLabel::after {
-        content: '📍 Locating...';
+        content: '📍 Locking...';
       }
       .stores-section-header {
         margin-bottom: 4px;
@@ -2234,7 +2423,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <h1 class="brand-title">🛒 KiranaBill Ration</h1>
-        <span class="version-badge" id="appVersionBadge">v1.1.0</span>
+        <span class="version-badge" id="appVersionBadge">v1.1.1</span>
         <span class="ai-ready-badge" id="aiVisionReadyBadge">AI Vision Ready ✨</span>
         <span class="offline-tag">✅ Offline Ready</span>
         <span class="live-sync" id="syncStatusIndicator">
@@ -2264,10 +2453,14 @@
           </div>
           <button type="button" class="address-edit-btn" id="btnEditAddress" title="Search building, shop, gali or city" aria-label="Search address">✏️</button>
         </div>
-        <button type="button" class="gps-pill" id="btnDetectLocation">
-          <span id="gpsPillLabel">📍 Detect Exact Location</span>
-          <span class="gps-spin">↻</span>
-        </button>
+        <div class="gps-controls-group">
+          <span class="gps-precision-pill" id="gpsPrecisionPill" role="status" aria-live="polite"></span>
+          <button type="button" class="gps-recalibrate-btn" id="btnRecalibrateGps" title="Re-calibrate high-accuracy GPS satellite lock">🔄 Re-calibrate GPS</button>
+          <button type="button" class="gps-pill" id="btnDetectLocation">
+            <span id="gpsPillLabel">📍 Detect GPS</span>
+            <span class="gps-spin">↻</span>
+          </button>
+        </div>
       </div>
 
       <!-- Live Address Autocomplete Search Box -->
@@ -2307,11 +2500,13 @@
         <div class="store-select-actions-group">
           <select id="storeSelector" class="store-select" aria-label="Nearby and All Stores (Nearest First)"></select>
           <div class="store-actions-inline">
+            <a class="store-action-btn store-directions-link" id="btnSelectedStoreDirections" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.6279,77.3649" target="_blank" rel="noopener noreferrer" title="Open Google Maps Directions to selected store">🗺️ Directions</a>
             <button type="button" class="store-action-btn" id="btnEditSelectedStore" title="Rename or edit selected store discount">✏️ Edit</button>
             <button type="button" class="store-action-btn store-action-add" id="btnOpenAddStore" title="Add custom nearby store">+ Add</button>
           </div>
         </div>
       </div>
+      <div class="nearby-stores-strip" id="nearbyStoresStrip" aria-label="Nearby Stores Quick Cards"></div>
     </section>
 
     <!-- Compact Search & Filter Bar -->
@@ -2358,7 +2553,7 @@
   <footer class="cart-bar" id="cartBar">
     <div class="cart-bar-inner">
       <div class="cart-summary-info">
-        <div class="cart-count-line"><span id="cartCountLine">0 Items in Ration List</span><span class="cart-version-tag" id="footerVersionBadge">v1.1.0</span></div>
+        <div class="cart-count-line"><span id="cartCountLine">0 Items in Ration List</span><span class="cart-version-tag" id="footerVersionBadge">v1.1.1</span></div>
         <div class="cart-total-line">
           <span class="cart-grand-total tabular" id="cartGrandTotal">₹0.00</span>
           <span class="cart-saved-line tabular" id="cartSavedLine">Save ₹0.00</span>
@@ -2719,7 +2914,7 @@
     /* =========================================================================
        1. CONSTANTS, UNIT MULTIPLIERS & STORAGE KEYS
        ========================================================================= */
-    const APP_VERSION = '1.1.0';
+    const APP_VERSION = '1.1.1';
     const DB_VERSION = '2026-12-11-FINAL-V5';
     var APP_VERSION_KEY = 'kirana_app_version';
     var GEMINI_VISION_KEY_STORAGE = 'gemini_vision_api_key';
@@ -3424,6 +3619,7 @@
       sectorTag: 'Sector 62',
       addressLocked: false,
       coords: null, // { lat, lon }
+      gpsAccuracy: null, // meters
       savedAddresses: [], // cached/recent addresses for offline autocomplete
       selectedStoreIndex: 0,
       customStoreNames: {}, // key: customKey -> customName
@@ -3495,6 +3691,9 @@
         state.addressLocked = !!saved.addressLocked;
         if (saved.coords && typeof saved.coords.lat === 'number' && typeof saved.coords.lon === 'number') {
           state.coords = { lat: saved.coords.lat, lon: saved.coords.lon };
+        }
+        if (typeof saved.gpsAccuracy === 'number' && !isNaN(saved.gpsAccuracy) && saved.gpsAccuracy > 0) {
+          state.gpsAccuracy = saved.gpsAccuracy;
         }
         if (Array.isArray(saved.savedAddresses)) state.savedAddresses = saved.savedAddresses;
         if (typeof saved.selectedStoreIndex === 'number') state.selectedStoreIndex = saved.selectedStoreIndex;
@@ -3616,6 +3815,7 @@
           sectorTag: state.sectorTag,
           addressLocked: state.addressLocked,
           coords: state.coords,
+          gpsAccuracy: state.gpsAccuracy,
           savedAddresses: state.savedAddresses,
           selectedStoreIndex: state.selectedStoreIndex,
           customStoreNames: state.customStoreNames,
@@ -3841,7 +4041,8 @@
 
     var OVERPASS_MIRRORS = [
       'https://overpass-api.de/api/interpreter',
-      'https://overpass.kumi.systems/api/interpreter'
+      'https://overpass.kumi.systems/api/interpreter',
+      'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
     ];
 
     function fetchJsonWithTimeout(url, options, timeoutMs) {
@@ -3880,63 +4081,65 @@
       });
     }
 
-    function queryOverpassMultiMirror(query, timeoutMs) {
-      if (typeof fetch !== 'function') return Promise.resolve(null);
+    function queryOverpassSingleMirror(mirrorUrl, query, perMirrorTimeoutMs) {
       return new Promise(function (resolve) {
         var settled = false;
-        var remaining = OVERPASS_MIRRORS.length;
-        var controllers = [];
-        var maxWait = (timeoutMs || 12000) + 1000;
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = setTimeout(function () {
+          try { if (controller) controller.abort(); } catch (e) {}
+          if (!settled) {
+            settled = true;
+            resolve(null);
+          }
+        }, perMirrorTimeoutMs || 7000);
 
-        var masterTimer = setTimeout(function () {
-          finish(null);
-        }, maxWait);
-
-        function finish(result) {
+        function done(val) {
           if (settled) return;
           settled = true;
-          clearTimeout(masterTimer);
-          for (var c = 0; c < controllers.length; c++) {
-            try { if (controllers[c]) controllers[c].abort(); } catch (e) {}
-          }
-          resolve(result);
+          clearTimeout(timer);
+          resolve(val);
         }
 
-        OVERPASS_MIRRORS.forEach(function (mirrorUrl) {
-          var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          controllers.push(controller);
-          var timer = setTimeout(function () {
-            try { if (controller) controller.abort(); } catch (e) {}
-          }, timeoutMs || 12000);
-
-          try {
-            fetch(mirrorUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-              body: 'data=' + encodeURIComponent(query),
-              signal: controller ? controller.signal : undefined
+        try {
+          fetch(mirrorUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'data=' + encodeURIComponent(query),
+            signal: controller ? controller.signal : undefined
+          })
+            .then(function (resp) {
+              if (!resp || !resp.ok) return null;
+              return resp.json();
             })
-              .then(function (resp) {
-                clearTimeout(timer);
-                if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
-                return resp.json();
-              })
-              .then(function (json) {
-                if (!json || !Array.isArray(json.elements)) throw new Error('Invalid Overpass payload');
-                finish(json);
-              })
-              .catch(function () {
-                clearTimeout(timer);
-                remaining -= 1;
-                if (remaining <= 0) finish(null);
-              });
-          } catch (e) {
-            clearTimeout(timer);
-            remaining -= 1;
-            if (remaining <= 0) finish(null);
-          }
-        });
+            .then(function (json) {
+              if (!json || !Array.isArray(json.elements)) {
+                done(null);
+                return;
+              }
+              done(json);
+            })
+            .catch(function () { done(null); });
+        } catch (e) {
+          done(null);
+        }
       });
+    }
+
+    function queryOverpassMultiMirror(query, timeoutMs) {
+      if (typeof fetch !== 'function') return Promise.resolve(null);
+      var perMirrorMs = Math.max(4500, Math.min(8500, Math.round((timeoutMs || 16500) / OVERPASS_MIRRORS.length) + 1500));
+      var idx = 0;
+
+      function tryNextMirror() {
+        if (idx >= OVERPASS_MIRRORS.length) return Promise.resolve(null);
+        var mirrorUrl = OVERPASS_MIRRORS[idx++];
+        return queryOverpassSingleMirror(mirrorUrl, query, perMirrorMs).then(function (json) {
+          if (json) return json;
+          return tryNextMirror();
+        });
+      }
+
+      return tryNextMirror();
     }
 
     function pushUniqueAddressPart(parts, candidate) {
@@ -4055,45 +4258,10 @@
         .catch(function () { return null; });
     }
 
-    function fetchBigDataCloudReverse(lat, lon) {
-      var url = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' +
-        encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) + '&localityLanguage=en';
-
-      return fetchJsonWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 5500)
-        .then(function (data) {
-          if (!data) return null;
-          var admin = (data.localityInfo && Array.isArray(data.localityInfo.administrative))
-            ? data.localityInfo.administrative.slice()
-            : [];
-          var info = (data.localityInfo && Array.isArray(data.localityInfo.informative))
-            ? data.localityInfo.informative.slice()
-            : [];
-
-          admin.sort(function (a, b) { return (b.order || 0) - (a.order || 0); });
-          info.sort(function (a, b) { return (b.order || 0) - (a.order || 0); });
-
-          var subLocality = '';
-          var combined = admin.concat(info);
-          for (var i = 0; i < combined.length; i++) {
-            var entry = combined[i];
-            var nm = cleanAddressSegment(entry && entry.name);
-            if (!nm) continue;
-            if (/^(india|uttar pradesh|delhi|maharashtra|karnataka|haryana|rajasthan|bihar|madhya pradesh|west bengal|tamil nadu|gujarat|telangana|punjab)$/i.test(nm)) continue;
-            if (/^\d{5,6}$/.test(nm)) continue;
-            if (data.city && nm.toLowerCase() === String(data.city).toLowerCase()) continue;
-            if (data.principalSubdivision && nm.toLowerCase() === String(data.principalSubdivision).toLowerCase()) continue;
-            if ((entry.order || 0) >= 8 || /\b(sector|block|phase|nagar|colony|vihar|enclave|industrial|area|gali|marg|market|ext|extension)\b/i.test(nm)) {
-              subLocality = nm;
-              break;
-            }
-          }
-
-          return {
-            subLocality: subLocality,
-            locality: cleanAddressSegment(data.locality),
-            city: cleanAddressSegment(data.city || data.principalSubdivision)
-          };
-        })
+    function fetchNominatimReverse(lat, lon) {
+      var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' +
+        encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon) + '&zoom=18&addressdetails=1';
+      return fetchJsonWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 6500)
         .catch(function () { return null; });
     }
 
@@ -4105,47 +4273,81 @@
     }
 
     function fetchArcGisReverse(lat, lon) {
-      var url = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?location=' +
-        encodeURIComponent(lon) + ',' + encodeURIComponent(lat) + '&f=json';
+      var url = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&location=' +
+        encodeURIComponent(lon) + ',' + encodeURIComponent(lat) + '&outSR=4326';
       return fetchJsonWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 6000)
         .catch(function () { return null; });
     }
 
-    function buildPinpointAddress(layer1, arcgisData, layer3) {
+    function buildPinpointAddress(layer1, arcgisData, nominatimData) {
       var arc = (arcgisData && arcgisData.address) ? arcgisData.address : {};
+      var nom = nominatimData || {};
+      var nomAddr = (nom && nom.address && typeof nom.address === 'object') ? nom.address : {};
 
-      // Extract structural/geographic fields from ArcGIS reverseGeocode (filtering commercial tenant names)
+      // Extract structural/geographic fields from ArcGIS reverseGeocode & Nominatim reverse (filtering commercial tenant names)
       var rawArcAddr = cleanAddressSegment(arc.Address || '');
       var rawArcAddNum = cleanAddressSegment(arc.AddNum || '');
+      var rawNomHouse = cleanAddressSegment(nomAddr.house_number || '');
       var arcPlotOrHouse = '';
-      if (isActualPlotOrHouseCode(rawArcAddNum)) {
+      if (isActualPlotOrHouseCode(rawNomHouse)) {
+        arcPlotOrHouse = rawNomHouse;
+      } else if (isActualPlotOrHouseCode(rawArcAddNum)) {
         arcPlotOrHouse = rawArcAddNum;
       } else if (isActualPlotOrHouseCode(rawArcAddr)) {
         arcPlotOrHouse = rawArcAddr;
       }
 
+      var rawNomBuilding = cleanAddressSegment(nom.name || nomAddr.building || nomAddr.amenity || '');
       var arcBuilding = '';
-      if (rawArcAddr && !isActualPlotOrHouseCode(rawArcAddr)) {
+      if (rawNomBuilding && !isActualPlotOrHouseCode(rawNomBuilding) && (isMajorBuildingOrComplex(rawNomBuilding) || !isCommercialTenantName(rawNomBuilding))) {
+        arcBuilding = rawNomBuilding;
+      } else if (rawArcAddr && !isActualPlotOrHouseCode(rawArcAddr)) {
         if (isMajorBuildingOrComplex(rawArcAddr) || !isCommercialTenantName(rawArcAddr)) {
-          // Only treat as building if it isn't purely a street/road name duplicated in StreetName
           if (!arc.StreetName || rawArcAddr.toLowerCase() !== cleanAddressSegment(arc.StreetName).toLowerCase()) {
             arcBuilding = rawArcAddr;
           }
         }
       }
 
+      var nomRoad = cleanAddressSegment(nomAddr.road || nomAddr.residential || nomAddr.pedestrian || nomAddr.footway || nomAddr.path || '');
       var arcRoad = cleanAddressSegment(arc.StreetName || '');
+      var roadDisplay = '';
+      if (nomRoad && arcRoad && nomRoad.toLowerCase() !== arcRoad.toLowerCase()) {
+        // Prefer whichever has finer street/gali/lane detail
+        roadDisplay = (/\b(gali|lane|street|marg|block)\b/i.test(nomRoad) || nomRoad.length >= arcRoad.length) ? nomRoad : arcRoad;
+      } else {
+        roadDisplay = nomRoad || arcRoad || (layer1 && layer1.industrialName) || '';
+      }
+
+      var nomSubLocality = cleanAddressSegment(nomAddr.neighbourhood || nomAddr.quarter || nomAddr.suburb || nomAddr.residential || nomAddr.village || nomAddr.town || '');
+      var nomCityDist = cleanAddressSegment(nomAddr.city_district || nomAddr.suburb || '');
       var arcNeighborhood = cleanAddressSegment(arc.Neighborhood || arc.District || '');
+
+      var nomCity = cleanAddressSegment(nomAddr.city || nomAddr.town || nomAddr.state_district || nomAddr.county || '');
       var arcCity = cleanAddressSegment(arc.City || arc.Subregion || '');
 
-      var l1 = layer1 || {};
-      var l3 = layer3 || {};
+      // Extract exact 6-digit Indian PIN code
+      var rawPinSources = [
+        nomAddr.postcode || '',
+        arc.Postal || '',
+        arc.PostalExt || '',
+        nom.display_name || '',
+        arc.Match_addr || ''
+      ];
+      var pinCode = '';
+      for (var pIdx = 0; pIdx < rawPinSources.length; pIdx++) {
+        var pm = String(rawPinSources[pIdx]).match(/\b(\d{6})\b/);
+        if (pm) {
+          pinCode = pm[1];
+          break;
+        }
+      }
 
-      // Only add "Plot No." when value is an actual plot/house code (never before a building/park name)
+      var l1 = layer1 || {};
       var rawPlotOrHouse = l1.plot || l1.houseNumber || arcPlotOrHouse;
       var plotDisplay = '';
       if (rawPlotOrHouse && isActualPlotOrHouseCode(rawPlotOrHouse)) {
-        var needsPlotPrefix = !!(l1.plot || l1.isIndustrial || /\b(industrial|sector|block|phase|it\s*park)\b/i.test(arcRoad + ' ' + arcNeighborhood + ' ' + arcCity));
+        var needsPlotPrefix = !!(l1.plot || l1.isIndustrial || /\b(industrial|sector|block|phase|it\s*park)\b/i.test(roadDisplay + ' ' + arcNeighborhood + ' ' + nomSubLocality + ' ' + arcCity));
         if (needsPlotPrefix && !/^(plot|h\.?\s*no|house|flat|shop)/i.test(rawPlotOrHouse)) {
           plotDisplay = 'Plot No. ' + rawPlotOrHouse;
         } else {
@@ -4153,20 +4355,15 @@
         }
       }
 
-      // Prioritize closer building/tower within 150m from Overpass 180m polygon scan
       var buildingDisplay = l1.buildingWithin150m ? l1.building : (l1.building || arcBuilding);
       var blockDisplay = l1.block ? (/^block\b/i.test(l1.block) ? l1.block : ('Block ' + l1.block)) : '';
-      var roadDisplay = arcRoad || l1.industrialName || '';
 
       var localityParts = [];
-      if (arcNeighborhood) localityParts.push(arcNeighborhood);
-      if (!arcNeighborhood || !roadDisplay) {
-        if (l3.subLocality) localityParts.push(l3.subLocality);
-        if (l3.locality) localityParts.push(l3.locality);
-      }
-      if (!localityParts.length && l3.locality) localityParts.push(l3.locality);
+      if (nomSubLocality) localityParts.push(nomSubLocality);
+      if (arcNeighborhood && arcNeighborhood.toLowerCase() !== nomSubLocality.toLowerCase()) localityParts.push(arcNeighborhood);
+      if (nomCityDist && nomCityDist.toLowerCase() !== nomSubLocality.toLowerCase()) localityParts.push(nomCityDist);
 
-      var cityDisplay = arcCity || l3.city || cleanAddressSegment(arc.Region || '');
+      var cityDisplay = nomCity || arcCity || cleanAddressSegment(nomAddr.state || arc.Region || '');
 
       var parts = [];
       pushUniqueAddressPart(parts, plotDisplay);
@@ -4177,6 +4374,16 @@
         pushUniqueAddressPart(parts, localityParts[lp]);
       }
       pushUniqueAddressPart(parts, cityDisplay);
+
+      if (!parts.length && nom.display_name) {
+        var nomSegs = stripTrailingIndia(nom.display_name).split(',')
+          .map(function (s) { return s.trim(); })
+          .filter(function (s) { return s && !/^\d{5,6}$/.test(s) && (!isCommercialTenantName(s) || isMajorBuildingOrComplex(s)); })
+          .slice(0, 4);
+        for (var ns = 0; ns < nomSegs.length; ns++) {
+          pushUniqueAddressPart(parts, nomSegs[ns]);
+        }
+      }
 
       if (!parts.length && arc.Match_addr) {
         var fallbackSegs = stripTrailingIndia(arc.Match_addr).split(',')
@@ -4189,17 +4396,21 @@
       }
 
       if (!parts.length) return null;
+      if (pinCode) {
+        parts.push(pinCode);
+      }
 
-      var sector = arcNeighborhood || l3.locality || l3.subLocality || roadDisplay || cityDisplay || 'Local Area';
+      var sector = nomSubLocality || arcNeighborhood || roadDisplay || nomCityDist || cityDisplay || (pinCode ? ('PIN ' + pinCode) : 'Local Area');
       return {
         formatted: parts.join(', '),
-        sector: sector
+        sector: sector,
+        pinCode: pinCode
       };
     }
 
     function formatStoreDistance(distM) {
       var m = Math.max(0, Math.round(Number(distM) || 0));
-      if (m < 1000) return m + 'm';
+      if (m < 1000) return m + ' m';
       return (m / 1000).toFixed(1) + ' km';
     }
 
@@ -4309,43 +4520,63 @@
       return getKnownAreaCoords() || { lat: 28.6139, lon: 77.2090 };
     }
 
+    function parseOverpassStoreElements(elements, refLat, refLon) {
+      if (!Array.isArray(elements)) return [];
+      var parsed = [];
+      for (var i = 0; i < elements.length; i++) {
+        var el = elements[i];
+        var tags = el.tags || {};
+        var rawName = (tags.name || tags['name:en'] || tags.brand || '').trim();
+        if (!isLikelyStoreElement(tags, rawName)) continue;
+
+        var elLat = typeof el.lat === 'number' ? el.lat : (el.center && el.center.lat);
+        var elLon = typeof el.lon === 'number' ? el.lon : (el.center && el.center.lon);
+        if (typeof elLat !== 'number' || typeof elLon !== 'number') continue;
+
+        var distM = calcDistanceMeters(refLat, refLon, elLat, elLon);
+        var info = classifyStoreTier(rawName, tags.shop || '', tags);
+        parsed.push({
+          id: 'osm_' + (el.type ? el.type.charAt(0) : 'n') + '_' + (el.id || i),
+          name: rawName,
+          tier: info.tier,
+          discountPct: info.discountPct,
+          distanceM: distM,
+          lat: elLat,
+          lon: elLon,
+          isOverpass: true
+        });
+      }
+      return parsed;
+    }
+
     function fetchOverpassNearbyStores(lat, lon) {
-      var query = '[out:json][timeout:15];(' +
-        'nwr(around:15000,' + lat + ',' + lon + ')["shop"];' +
-        'nwr(around:15000,' + lat + ',' + lon + ')["amenity"="marketplace"];' +
-        'nwr(around:15000,' + lat + ',' + lon + ')["name"~"LOTS|Wholesale|DMart|V-Mart|Reliance|Smart|More|Vishal|Spencer|Kirana|Provision|General|Mart|Bazar|Dairy",i];' +
-        ');out center 150;';
+      var shopFilter = 'convenience|general|supermarket|grocery|dairy|greengrocer|department_store|wholesale|spices|organic';
+      var radii = [2500, 8000, 25000];
+      var stepIdx = 0;
 
-      return queryOverpassMultiMirror(query, 16500)
-        .then(function (json) {
-          if (!json || !Array.isArray(json.elements)) return [];
-          var parsed = [];
-          for (var i = 0; i < json.elements.length; i++) {
-            var el = json.elements[i];
-            var tags = el.tags || {};
-            var rawName = (tags.name || tags['name:en'] || tags.brand || '').trim();
-            if (!isLikelyStoreElement(tags, rawName)) continue;
+      function queryAtRadius() {
+        var radiusM = radii[stepIdx];
+        var query = '[out:json][timeout:14];(' +
+          'node(around:' + radiusM + ',' + lat + ',' + lon + ')["shop"~"' + shopFilter + '"];' +
+          'way(around:' + radiusM + ',' + lat + ',' + lon + ')["shop"~"' + shopFilter + '"];' +
+          'relation(around:' + radiusM + ',' + lat + ',' + lon + ')["shop"~"' + shopFilter + '"];' +
+          'node(around:' + radiusM + ',' + lat + ',' + lon + ')["amenity"="marketplace"];' +
+          'way(around:' + radiusM + ',' + lat + ',' + lon + ')["amenity"="marketplace"];' +
+          'relation(around:' + radiusM + ',' + lat + ',' + lon + ')["amenity"="marketplace"];' +
+          ');out center;';
 
-            var elLat = typeof el.lat === 'number' ? el.lat : (el.center && el.center.lat);
-            var elLon = typeof el.lon === 'number' ? el.lon : (el.center && el.center.lon);
-            if (typeof elLat !== 'number' || typeof elLon !== 'number') continue;
-
-            var distM = calcDistanceMeters(lat, lon, elLat, elLon);
-            var info = classifyStoreTier(rawName, tags.shop || '', tags);
-            parsed.push({
-              id: 'osm_' + (el.type ? el.type.charAt(0) : 'n') + '_' + (el.id || i),
-              name: rawName,
-              tier: info.tier,
-              discountPct: info.discountPct,
-              distanceM: distM,
-              lat: elLat,
-              lon: elLon,
-              isOverpass: true
-            });
+        return queryOverpassMultiMirror(query, 15000).then(function (json) {
+          var list = (json && Array.isArray(json.elements)) ? parseOverpassStoreElements(json.elements, lat, lon) : [];
+          var deduped = mergeAndDedupeStores(list, []);
+          if (deduped.length >= 8 || stepIdx >= radii.length - 1) {
+            return deduped;
           }
-          return parsed;
-        })
-        .catch(function () { return []; });
+          stepIdx += 1;
+          return queryAtRadius();
+        });
+      }
+
+      return queryAtRadius().catch(function () { return []; });
     }
 
     function fetchArcGisNearbyStores(lat, lon) {
@@ -4390,6 +4621,13 @@
         .catch(function () { return []; });
     }
 
+    function areStoresDuplicateWithin25m(a, b) {
+      if (typeof a.lat === 'number' && typeof a.lon === 'number' && typeof b.lat === 'number' && typeof b.lon === 'number') {
+        return calcRawDistanceMeters(a.lat, a.lon, b.lat, b.lon) <= 25;
+      }
+      return Math.abs((a.distanceM || 0) - (b.distanceM || 0)) <= 25;
+    }
+
     function mergeAndDedupeStores(listA, listB) {
       var combined = (listA || []).concat(listB || []);
       var seenByName = {};
@@ -4403,7 +4641,7 @@
         var merged = false;
         for (var k = 0; k < seenByName[normName].length; k++) {
           var existing = seenByName[normName][k];
-          if (Math.abs((existing.distanceM || 0) - (item.distanceM || 0)) <= 400) {
+          if (areStoresDuplicateWithin25m(existing, item)) {
             if (item.distanceM < existing.distanceM) {
               existing.distanceM = item.distanceM;
               if (typeof item.lat === 'number') existing.lat = item.lat;
@@ -4633,6 +4871,8 @@
           name: state.customStoreNames[bKey] || bs.name,
           tier: bs.tier || 'Wholesale',
           distanceM: Math.max(1, Math.round(bDistM)),
+          lat: bs.lat,
+          lon: bs.lon,
           discountPct: bDisc,
           customRates: bs.customRates || null,
           keepFreshMilkAtMrp: !!bs.keepFreshMilkAtMrp,
@@ -4644,20 +4884,36 @@
 
       var selected = [];
       var usedNames = {};
+      var seenRealByName = {};
 
       // 1. Include ALL real Overpass & ArcGIS POIs detected strictly for THIS area slug (unlimited radius, nearest first)
       var canUseCachedReal = Array.isArray(state.detectedOverpassStores) &&
         state.detectedOverpassStores.length > 0 &&
         state.detectedAreaSlug === slug;
       var realPool = canUseCachedReal ? state.detectedOverpassStores.slice() : [];
+      if (activeCoords) {
+        realPool = realPool.map(function (rp) {
+          if (typeof rp.lat === 'number' && typeof rp.lon === 'number') {
+            return Object.assign({}, rp, { distanceM: calcDistanceMeters(activeCoords.lat, activeCoords.lon, rp.lat, rp.lon) });
+          }
+          return rp;
+        });
+      }
       realPool.sort(function (a, b) { return a.distanceM - b.distanceM; });
 
       for (var r = 0; r < realPool.length; r++) {
         var rCand = realPool[r];
         var rKey = String(rCand.name || '').toLowerCase();
-        if (!rKey || usedNames[rKey]) continue;
-        // Avoid duplicating a built-in store with the same name nearby
         var rNorm = rKey.replace(/[^a-z0-9]+/g, ' ').trim();
+        if (!rKey || !rNorm) continue;
+
+        var existingBranches = seenRealByName[rNorm] || [];
+        var isDupWithin25m = existingBranches.some(function (ex) {
+          return areStoresDuplicateWithin25m(ex, rCand);
+        });
+        if (isDupWithin25m) continue;
+
+        // Avoid duplicating a built-in store with the same name nearby
         var matchesBuiltin = builtinMatches.some(function (bm) {
           var bmParts = bm.defaultName.split(/[(\/]+/).map(function (p) {
             return p.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -4668,6 +4924,8 @@
           return nameHit && Math.abs((rCand.distanceM || 0) - bm.distanceM) <= 1500;
         });
         if (matchesBuiltin) continue;
+        if (!seenRealByName[rNorm]) seenRealByName[rNorm] = [];
+        seenRealByName[rNorm].push(rCand);
         usedNames[rKey] = true;
         selected.push(rCand);
       }
@@ -4744,6 +5002,8 @@
           name: state.customStoreNames[customKey] || st.name,
           tier: st.tier || 'Local Kirana',
           distanceM: st.distanceM,
+          lat: typeof st.lat === 'number' ? st.lat : null,
+          lon: typeof st.lon === 'number' ? st.lon : null,
           discountPct: customDisc,
           isOverpass: !!st.isOverpass,
           isCustom: false
@@ -4793,6 +5053,8 @@
             name: resolvedName,
             tier: cs.tier || 'Local Kirana',
             distanceM: effectiveDistM,
+            lat: csHasCoords ? cs.lat : null,
+            lon: csHasCoords ? cs.lon : null,
             discountPct: cDisc,
             isCustom: true,
             isPinnedFromMap: !!cs.isPinnedFromMap
@@ -4824,9 +5086,34 @@
       }
     }
 
+    function updateGpsPrecisionUI() {
+      var pill = document.getElementById('gpsPrecisionPill');
+      var recalBtn = document.getElementById('btnRecalibrateGps');
+      var acc = (typeof state.gpsAccuracy === 'number' && !isNaN(state.gpsAccuracy) && state.gpsAccuracy > 0)
+        ? Math.round(state.gpsAccuracy)
+        : null;
+      if (pill) {
+        if (acc !== null) {
+          pill.classList.add('visible');
+          pill.classList.toggle('precision-pinpoint', acc <= 30);
+          pill.classList.toggle('precision-coarse', acc > 30);
+          pill.textContent = acc <= 30
+            ? ('🎯 Pinpoint GPS (±' + acc + 'm)')
+            : ('📡 GPS (±' + acc + 'm)');
+        } else {
+          pill.classList.remove('visible', 'precision-pinpoint', 'precision-coarse');
+          pill.textContent = '';
+        }
+      }
+      if (recalBtn) {
+        recalBtn.classList.toggle('visible', acc !== null || !!state.coords);
+      }
+    }
+
     function updateAddressUI() {
       document.getElementById('addressMainText').textContent = state.addressLabel;
       document.getElementById('addressKicker').textContent = state.addressSource || 'Pinpoint Area';
+      updateGpsPrecisionUI();
     }
 
     function saveAddressToHistory(entry) {
@@ -5466,22 +5753,37 @@
       }
     }
 
-    function setGpsDetecting(isDetecting) {
+    var activeGpsWatchId = null;
+
+    function clearActiveGpsWatch() {
+      if (activeGpsWatchId !== null && typeof navigator !== 'undefined' && navigator.geolocation && typeof navigator.geolocation.clearWatch === 'function') {
+        try {
+          navigator.geolocation.clearWatch(activeGpsWatchId);
+        } catch (e) {}
+      }
+      activeGpsWatchId = null;
+    }
+
+    function setGpsDetecting(isDetecting, customText) {
       var pill = document.getElementById('btnDetectLocation');
       var label = document.getElementById('gpsPillLabel');
+      if (!pill || !label) return;
       if (isDetecting) {
         pill.classList.add('locating');
-        label.textContent = '📍 Detecting Plot...';
+        label.textContent = customText || '📍 Locking GPS...';
       } else {
         pill.classList.remove('locating');
-        label.textContent = '📍 Detect Exact Location';
+        label.textContent = '📍 Detect GPS';
       }
     }
 
-    function detectExactLocation(userTriggered) {
-      // Offline APK & browser mode: preserve saved localStorage location & stores cleanly without errors
+    function detectExactLocation(userTriggered, forceRecalibrate) {
+      clearActiveGpsWatch();
+
+      // Offline APK & browser mode: preserve saved localStorage location, precision & stores cleanly without errors
       if (typeof navigator === 'undefined' || !navigator.onLine) {
         setGpsDetecting(false);
+        updateGpsPrecisionUI();
         if (userTriggered) {
           showOfflineAddressPrompt(true, 'Offline: Search saved areas or type custom address...');
           showToast('Offline Mode — using saved area & stores');
@@ -5489,7 +5791,7 @@
         return;
       }
 
-      if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
+      if (!navigator.geolocation || (typeof navigator.geolocation.watchPosition !== 'function' && typeof navigator.geolocation.getCurrentPosition !== 'function')) {
         setGpsDetecting(false);
         if (userTriggered) {
           showOfflineAddressPrompt(true, 'Search building, shop, gali, sector, city...');
@@ -5497,164 +5799,253 @@
         return;
       }
 
-      setGpsDetecting(true);
+      setGpsDetecting(true, forceRecalibrate ? '🔄 Calibrating GPS...' : '📍 Locking GPS...');
       var geoSettled = false;
-      var geoFailsafe = setTimeout(function () {
-        if (geoSettled) return;
-        geoSettled = true;
-        setGpsDetecting(false);
-        if (userTriggered) {
-          showOfflineAddressPrompt(true, 'GPS timeout — search building, gali, sector, city...');
-          showToast('GPS busy — search your address below');
+      var bestPos = null;
+      var sampleWindowTimer = null;
+      var geoFailsafe = null;
+
+      function getPosAcc(p) {
+        var a = p && p.coords ? Number(p.coords.accuracy) : NaN;
+        return (!isNaN(a) && a > 0) ? a : Infinity;
+      }
+
+      function processLockedPosition(pos) {
+        var lat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
+        var lon = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
+        if (isNaN(lat) || isNaN(lon)) {
+          setGpsDetecting(false);
+          return;
         }
-      }, 12500);
 
-      try {
-        navigator.geolocation.getCurrentPosition(
-          function (pos) {
-            if (geoSettled) return;
-            geoSettled = true;
-            clearTimeout(geoFailsafe);
+        var rawAcc = pos && pos.coords ? Number(pos.coords.accuracy) : NaN;
+        var lockedAcc = (!isNaN(rawAcc) && rawAcc > 0) ? Math.round(rawAcc) : null;
 
-            var lat = pos && pos.coords ? pos.coords.latitude : NaN;
-            var lon = pos && pos.coords ? pos.coords.longitude : NaN;
-            if (isNaN(lat) || isNaN(lon)) {
-              setGpsDetecting(false);
-              return;
-            }
+        var fetchSeq = ++addrStoreSeq;
+        state.coords = { lat: lat, lon: lon };
+        state.gpsAccuracy = lockedAcc;
+        updateGpsPrecisionUI();
+        saveState();
 
-            var fetchSeq = ++addrStoreSeq;
-            state.coords = { lat: lat, lon: lon };
-            currentStores = [];
-            clearStoreSearchBox();
-            isLoadingStores = true;
-            loadingStoresAreaName = 'GPS location';
-            renderStores();
+        currentStores = [];
+        clearStoreSearchBox();
+        isLoadingStores = true;
+        loadingStoresAreaName = lockedAcc ? ('GPS (±' + lockedAcc + 'm)') : 'GPS location';
+        renderStores();
 
-            var layer1BuildingPromise = fetchOverpassBuildingPlot(lat, lon);
-            var layer2ArcGisPromise = fetchArcGisReverse(lat, lon);
-            var layer3BigDataPromise = fetchBigDataCloudReverse(lat, lon);
-            var overpassStoresPromise = fetchOverpassNearbyStores(lat, lon);
-            var arcgisStoresPromise = fetchArcGisNearbyStores(lat, lon);
+        var layer1BuildingPromise = fetchOverpassBuildingPlot(lat, lon);
+        var layer2ArcGisPromise = fetchArcGisReverse(lat, lon);
+        var layer3NominatimPromise = fetchNominatimReverse(lat, lon);
+        var overpassStoresPromise = fetchOverpassNearbyStores(lat, lon);
+        var arcgisStoresPromise = fetchArcGisNearbyStores(lat, lon);
 
-            allSettledSafe([
-              layer1BuildingPromise,
-              layer2ArcGisPromise,
-              layer3BigDataPromise,
-              overpassStoresPromise,
-              arcgisStoresPromise
-            ])
-              .then(function (settled) {
-                if (fetchSeq !== addrStoreSeq) return;
-                var layer1 = (settled[0] && settled[0].status === 'fulfilled') ? settled[0].value : null;
-                var arcgisData = (settled[1] && settled[1].status === 'fulfilled') ? settled[1].value : null;
-                var layer3 = (settled[2] && settled[2].status === 'fulfilled') ? settled[2].value : null;
-                var overpassList = (settled[3] && settled[3].status === 'fulfilled' && Array.isArray(settled[3].value)) ? settled[3].value : [];
-                var arcgisStoresList = (settled[4] && settled[4].status === 'fulfilled' && Array.isArray(settled[4].value)) ? settled[4].value : [];
-                var mergedStores = mergeAndDedupeStores(overpassList, arcgisStoresList);
+        allSettledSafe([
+          layer1BuildingPromise,
+          layer2ArcGisPromise,
+          layer3NominatimPromise,
+          overpassStoresPromise,
+          arcgisStoresPromise
+        ])
+          .then(function (settled) {
+            if (fetchSeq !== addrStoreSeq) return;
+            var layer1 = (settled[0] && settled[0].status === 'fulfilled') ? settled[0].value : null;
+            var arcgisData = (settled[1] && settled[1].status === 'fulfilled') ? settled[1].value : null;
+            var nominatimData = (settled[2] && settled[2].status === 'fulfilled') ? settled[2].value : null;
+            var overpassList = (settled[3] && settled[3].status === 'fulfilled' && Array.isArray(settled[3].value)) ? settled[3].value : [];
+            var arcgisStoresList = (settled[4] && settled[4].status === 'fulfilled' && Array.isArray(settled[4].value)) ? settled[4].value : [];
+            var mergedStores = mergeAndDedupeStores(overpassList, arcgisStoresList);
 
-                setGpsDetecting(false);
-                isLoadingStores = false;
-                loadingStoresAreaName = '';
-                var parsed = buildPinpointAddress(layer1, arcgisData, layer3);
-                if (parsed && parsed.formatted) {
-                  var prevAddr = state.addressLabel;
-                  var newSlug = parsed.formatted.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-
-                  state.addressLabel = parsed.formatted;
-                  state.sectorTag = parsed.sector;
-                  state.addressSource = 'Pinpoint Building / Plot / Sector Detected';
-                  state.addressLocked = false;
-                  state.coords = { lat: lat, lon: lon };
-                  state.detectedOverpassStores = mergedStores;
-                  state.detectedAreaSlug = newSlug;
-
-                  if (prevAddr !== parsed.formatted) {
-                    state.selectedStoreIndex = 0;
-                  }
-                  saveAddressToHistory({
-                    title: parsed.formatted.split(',')[0].trim(),
-                    subtitle: parsed.formatted.split(',').slice(1).join(',').trim(),
-                    fullAddress: parsed.formatted,
-                    sector: parsed.sector,
-                    lat: lat,
-                    lon: lon
-                  });
-                  saveState();
-                  showOfflineAddressPrompt(false);
-                  updateAddressUI();
-                  generateNearbyStoresForArea(state.addressLabel, state.sectorTag);
-                  renderStores();
-                  renderItems();
-                  renderCartSummary();
-                  if (userTriggered) {
-                    var msg = mergedStores.length > 0
-                      ? ('📍 ' + state.addressLabel + ' · ' + mergedStores.length + ' real stores found')
-                      : ('📍 ' + state.addressLabel);
-                    showToast(msg);
-                  }
-                } else if (mergedStores.length > 0) {
-                  var curSlug = state.addressLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-                  state.detectedOverpassStores = mergedStores;
-                  state.detectedAreaSlug = curSlug;
-                  saveState();
-                  generateNearbyStoresForArea(state.addressLabel, state.sectorTag);
-                  renderStores();
-                  renderItems();
-                  renderCartSummary();
-                  if (userTriggered) {
-                    showToast('🏪 Found ' + mergedStores.length + ' real stores (nearest first)');
-                  }
-                } else {
-                  generateNearbyStoresForArea(state.addressLabel, state.sectorTag);
-                  renderStores();
-                  if (userTriggered) {
-                    showOfflineAddressPrompt(true, 'Search building, shop, gali, sector, city...');
-                  }
-                }
-              })
-              .catch(function () {
-                if (fetchSeq !== addrStoreSeq) return;
-                setGpsDetecting(false);
-                isLoadingStores = false;
-                loadingStoresAreaName = '';
-                generateNearbyStoresForArea(state.addressLabel, state.sectorTag);
-                renderStores();
-                if (userTriggered) {
-                  showOfflineAddressPrompt(true, 'Search building, shop, gali, sector, city...');
-                  showToast('Offline or map busy — search or use saved area');
-                }
-              });
-          },
-          function () {
-            if (geoSettled) return;
-            geoSettled = true;
-            clearTimeout(geoFailsafe);
             setGpsDetecting(false);
             isLoadingStores = false;
             loadingStoresAreaName = '';
-            if (userTriggered) {
-              showOfflineAddressPrompt(true, 'GPS blocked — search building, shop, gali, sector, city...');
-              showToast('Search your exact building, gali or sector');
+            var parsed = buildPinpointAddress(layer1, arcgisData, nominatimData);
+            if (parsed && parsed.formatted) {
+              var prevAddr = state.addressLabel;
+              var newSlug = parsed.formatted.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+
+              state.addressLabel = parsed.formatted;
+              state.sectorTag = parsed.sector;
+              state.addressSource = lockedAcc && lockedAcc <= 30
+                ? ('Pinpoint GPS (±' + lockedAcc + 'm)')
+                : (lockedAcc ? ('GPS Area (±' + lockedAcc + 'm)') : 'Pinpoint Building / Plot / Sector Detected');
+              state.addressLocked = false;
+              state.coords = { lat: lat, lon: lon };
+              state.gpsAccuracy = lockedAcc;
+              state.detectedOverpassStores = mergedStores;
+              state.detectedAreaSlug = newSlug;
+
+              if (prevAddr !== parsed.formatted) {
+                state.selectedStoreIndex = 0;
+              }
+              saveAddressToHistory({
+                title: parsed.formatted.split(',')[0].trim(),
+                subtitle: parsed.formatted.split(',').slice(1).join(',').trim(),
+                fullAddress: parsed.formatted,
+                sector: parsed.sector,
+                lat: lat,
+                lon: lon
+              });
+              saveState();
+              showOfflineAddressPrompt(false);
+              updateAddressUI();
+              generateNearbyStoresForArea(state.addressLabel, state.sectorTag);
+              renderStores();
+              renderItems();
+              renderCartSummary();
+              if (userTriggered) {
+                var accNote = lockedAcc ? (' (±' + lockedAcc + 'm)') : '';
+                var msg = mergedStores.length > 0
+                  ? ('📍 ' + state.addressLabel + accNote + ' · ' + mergedStores.length + ' stores found')
+                  : ('📍 ' + state.addressLabel + accNote);
+                showToast(msg);
+              }
+            } else if (mergedStores.length > 0) {
+              var curSlug = state.addressLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+              state.coords = { lat: lat, lon: lon };
+              state.gpsAccuracy = lockedAcc;
+              state.detectedOverpassStores = mergedStores;
+              state.detectedAreaSlug = curSlug;
+              saveState();
+              updateAddressUI();
+              generateNearbyStoresForArea(state.addressLabel, state.sectorTag);
+              renderStores();
+              renderItems();
+              renderCartSummary();
+              if (userTriggered) {
+                showToast('🏪 Found ' + mergedStores.length + ' real stores (nearest first)');
+              }
+            } else {
+              updateAddressUI();
+              generateNearbyStoresForArea(state.addressLabel, state.sectorTag);
+              renderStores();
+              if (userTriggered) {
+                showOfflineAddressPrompt(true, 'Search building, shop, gali, sector, city...');
+              }
             }
-          },
-          {
-            enableHighAccuracy: true,
-            timeout: 10000,
-            maximumAge: 0
-          }
-        );
-      } catch (e) {
-        if (!geoSettled) {
-          geoSettled = true;
+          })
+          .catch(function () {
+            if (fetchSeq !== addrStoreSeq) return;
+            setGpsDetecting(false);
+            isLoadingStores = false;
+            loadingStoresAreaName = '';
+            updateAddressUI();
+            generateNearbyStoresForArea(state.addressLabel, state.sectorTag);
+            renderStores();
+            if (userTriggered) {
+              showOfflineAddressPrompt(true, 'Search building, shop, gali, sector, city...');
+              showToast('Offline or map busy — search or use saved area');
+            }
+          });
+      }
+
+      function finalizeBestPosition() {
+        if (geoSettled) return;
+        geoSettled = true;
+        if (sampleWindowTimer) {
+          clearTimeout(sampleWindowTimer);
+          sampleWindowTimer = null;
+        }
+        if (geoFailsafe) {
           clearTimeout(geoFailsafe);
+          geoFailsafe = null;
+        }
+        clearActiveGpsWatch();
+        if (bestPos) {
+          processLockedPosition(bestPos);
+        } else {
           setGpsDetecting(false);
           isLoadingStores = false;
           loadingStoresAreaName = '';
           if (userTriggered) {
-            showOfflineAddressPrompt(true, 'Search building, shop, gali, sector, city...');
+            showOfflineAddressPrompt(true, 'GPS timeout — search building, gali, sector, city...');
+            showToast('GPS busy — search your address below');
           }
         }
+      }
+
+      function handleGeoReading(pos) {
+        if (geoSettled) return;
+        var lat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
+        var lon = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
+        if (isNaN(lat) || isNaN(lon)) return;
+
+        var curAcc = getPosAcc(pos);
+        var bestAcc = getPosAcc(bestPos);
+        if (!bestPos || curAcc < bestAcc) {
+          bestPos = pos;
+          if (curAcc < Infinity) {
+            setGpsDetecting(true, '🎯 Locking (±' + Math.round(curAcc) + 'm)...');
+          }
+        }
+
+        // Lock immediately when sub-20m pinpoint accuracy is achieved
+        if (curAcc <= 20) {
+          finalizeBestPosition();
+          return;
+        }
+
+        // Otherwise sample readings for up to 3.5 seconds and pick lowest accuracy
+        if (!sampleWindowTimer) {
+          sampleWindowTimer = setTimeout(function () {
+            finalizeBestPosition();
+          }, 3500);
+        }
+      }
+
+      function handleGeoError() {
+        if (geoSettled) return;
+        if (bestPos) {
+          finalizeBestPosition();
+          return;
+        }
+        geoSettled = true;
+        if (sampleWindowTimer) {
+          clearTimeout(sampleWindowTimer);
+          sampleWindowTimer = null;
+        }
+        if (geoFailsafe) {
+          clearTimeout(geoFailsafe);
+          geoFailsafe = null;
+        }
+        clearActiveGpsWatch();
+        setGpsDetecting(false);
+        isLoadingStores = false;
+        loadingStoresAreaName = '';
+        if (userTriggered) {
+          showOfflineAddressPrompt(true, 'GPS blocked — search building, shop, gali, sector, city...');
+          showToast('Search your exact building, gali or sector');
+        }
+      }
+
+      geoFailsafe = setTimeout(function () {
+        if (bestPos) {
+          finalizeBestPosition();
+        } else {
+          if (geoSettled) return;
+          geoSettled = true;
+          clearActiveGpsWatch();
+          setGpsDetecting(false);
+          if (userTriggered) {
+            showOfflineAddressPrompt(true, 'GPS timeout — search building, gali, sector, city...');
+            showToast('GPS busy — search your address below');
+          }
+        }
+      }, 12500);
+
+      var geoOptions = {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 0
+      };
+
+      try {
+        if (typeof navigator.geolocation.watchPosition === 'function') {
+          activeGpsWatchId = navigator.geolocation.watchPosition(handleGeoReading, handleGeoError, geoOptions);
+        } else {
+          navigator.geolocation.getCurrentPosition(handleGeoReading, handleGeoError, geoOptions);
+        }
+      } catch (e) {
+        handleGeoError();
       }
     }
 
@@ -6215,9 +6606,19 @@
       }, 40);
     }
 
+    function buildGoogleMapsDirectionsUrl(store) {
+      if (store && typeof store.lat === 'number' && !isNaN(store.lat) && typeof store.lon === 'number' && !isNaN(store.lon)) {
+        return 'https://www.google.com/maps/dir/?api=1&destination=' + store.lat + ',' + store.lon;
+      }
+      var queryText = store && store.name ? (store.name + (state.sectorTag ? ', ' + state.sectorTag : '')) : (state.addressLabel || 'India');
+      return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(queryText);
+    }
+
     function renderStores() {
       var select = document.getElementById('storeSelector');
       var countBadgeEl = document.getElementById('storesCountBadge');
+      var stripEl = document.getElementById('nearbyStoresStrip');
+      var dirSelectedEl = document.getElementById('btnSelectedStoreDirections');
 
       if (isLoadingStores) {
         if (countBadgeEl) countBadgeEl.textContent = 'Searching stores...';
@@ -6226,6 +6627,7 @@
           select.innerHTML = '<option value="-1" selected>' + escapeHtml(loadingLabel) + '</option>';
           select.value = '-1';
         }
+        if (stripEl) stripEl.innerHTML = '';
         return;
       }
 
@@ -6259,6 +6661,31 @@
         return '<option value="' + st.index + '"' + (isSel ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
       }).join('');
       select.value = effectiveSelectedVal;
+
+      var activeSt = getActiveStore();
+      if (dirSelectedEl) {
+        dirSelectedEl.href = buildGoogleMapsDirectionsUrl(activeSt);
+      }
+
+      if (stripEl) {
+        stripEl.innerHTML = listToRender.map(function (st) {
+          var isSel = String(st.index) === effectiveSelectedVal;
+          var distLabel = formatStoreDistance(st.distanceM);
+          var discLabel = st.discountPct > 0 ? (st.discountPct + '% Off') : '0% Off';
+          var tierLabel = getStoreTypeShortLabel(st.tier);
+          var dirUrl = buildGoogleMapsDirectionsUrl(st);
+          return '<div class="store-card' + (isSel ? ' active' : '') + '" data-store-card-idx="' + st.index + '" role="button" tabindex="0">' +
+            '<div class="store-card-top">' +
+              '<span class="store-card-name">' + escapeHtml(st.name) + '</span>' +
+              '<span class="store-card-dist tabular">' + escapeHtml(distLabel) + '</span>' +
+            '</div>' +
+            '<div class="store-card-bottom">' +
+              '<span class="store-card-meta">' + escapeHtml(tierLabel + ' · ' + discLabel) + '</span>' +
+              '<a class="store-card-dir-btn" href="' + escapeHtml(dirUrl) + '" target="_blank" rel="noopener noreferrer" title="Directions to ' + escapeHtml(st.name) + '">🗺️ Directions</a>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
     }
 
     function renderBrandDropdown() {
@@ -9420,10 +9847,16 @@
         runDirectMarketRateUpdate();
       });
 
-      // Pinpoint Location Pill & Live Address Autocomplete Search (✏️ or tap location text)
+      // Pinpoint Location Pill, Re-calibrate GPS & Live Address Autocomplete Search (✏️ or tap location text)
       document.getElementById('btnDetectLocation').addEventListener('click', function () {
-        detectExactLocation(true);
+        detectExactLocation(true, true);
       });
+      var recalBtn = document.getElementById('btnRecalibrateGps');
+      if (recalBtn) {
+        recalBtn.addEventListener('click', function () {
+          detectExactLocation(true, true);
+        });
+      }
 
       function toggleAddressSearchBox() {
         var panel = document.getElementById('addrSearchPanel');
@@ -9635,6 +10068,23 @@
         renderCartSummary();
         showToast('🏪 Active Shop: ' + getActiveStore().name);
       });
+
+      var nearbyStripEl = document.getElementById('nearbyStoresStrip');
+      if (nearbyStripEl) {
+        nearbyStripEl.addEventListener('click', function (e) {
+          if (e.target.closest('a.store-card-dir-btn')) return;
+          var card = e.target.closest('[data-store-card-idx]');
+          if (!card || isLoadingStores) return;
+          var idx = parseInt(card.getAttribute('data-store-card-idx'), 10);
+          if (isNaN(idx) || !currentStores[idx]) return;
+          state.selectedStoreIndex = idx;
+          saveState();
+          renderStores();
+          renderItems();
+          renderCartSummary();
+          showToast('🏪 Active Shop: ' + getActiveStore().name);
+        });
+      }
 
       document.getElementById('btnEditSelectedStore').addEventListener('click', function () {
         if (isLoadingStores) return;
