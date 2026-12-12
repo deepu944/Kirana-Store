@@ -2623,7 +2623,7 @@
       <div class="topbar-row-1">
         <div class="brand-group">
           <h1 class="brand-title">🛒 KiranaBill</h1>
-          <span class="version-badge" id="appVersionBadge">v1.1.5</span>
+          <span class="version-badge" id="appVersionBadge">v1.1.6</span>
           <span class="live-sync" id="syncStatusIndicator" title="Sync Status">
             <span class="live-dot" id="syncStatusDot"></span>
             <span id="syncStatusText" style="display:none;">Synced</span>
@@ -2754,7 +2754,7 @@
   <footer class="cart-bar" id="cartBar">
     <div class="cart-bar-inner">
       <div class="cart-summary-info">
-        <div class="cart-count-line"><span id="cartCountLine">0 Items in Ration List</span><span class="cart-version-tag" id="footerVersionBadge">v1.1.5</span></div>
+        <div class="cart-count-line"><span id="cartCountLine">0 Items in Ration List</span><span class="cart-version-tag" id="footerVersionBadge">v1.1.6</span></div>
         <div class="cart-total-line">
           <span class="cart-grand-total tabular" id="cartGrandTotal">₹0.00</span>
           <span class="cart-saved-line tabular" id="cartSavedLine">Save ₹0.00</span>
@@ -3151,7 +3151,7 @@
     /* =========================================================================
        1. CONSTANTS, UNIT MULTIPLIERS & STORAGE KEYS
        ========================================================================= */
-    const APP_VERSION = '1.1.5';
+    const APP_VERSION = '1.1.6';
     const DB_VERSION = '2026-12-11-FINAL-V5';
     var APP_VERSION_KEY = 'kirana_app_version';
     var GEMINI_VISION_KEY_STORAGE = 'gemini_vision_api_key';
@@ -8953,39 +8953,50 @@
       });
     }
 
-    function analyzePacketWithGeminiVision(base64Data, mimeType, apiKey) {
+    function analyzePacketWithGeminiVision(imagesInput, apiKey) {
       var cleanKey = String(apiKey || '').trim();
-      if (!base64Data || !cleanKey || typeof fetch !== 'function') {
-        return Promise.resolve({ ok: false, reason: 'missing_input', errorMessage: 'Missing compressed image data or Gemini API key' });
+      var imgs = Array.isArray(imagesInput) ? imagesInput : (imagesInput ? [imagesInput] : []);
+      if (imgs.length === 0 || !cleanKey || typeof fetch !== 'function') {
+        return Promise.resolve({ ok: false, reason: 'missing_input', errorMessage: 'Missing product photos or Gemini API key' });
       }
+
       var promptText =
-        'Inspect this entire grocery product packet image carefully (front, back, rotated/sideways print blocks, and barcode digits under the bars). ' +
-        'Extract every detail and return ONLY a valid JSON object (no markdown, no extra text) using these exact keys:\n' +
+        'Inspect these 1 to 3 grocery product photos carefully (such as Front view, Back view, Bottle Neck, or Tube Crimp). ' +
+        'Synthesize and merge information across all provided images (e.g., combine Brand/Name from Image 1 with MRP/Batch/Mfg/Expiry/Barcode from Image 2 or Image 3). ' +
+        'Pay special attention to inverted text on tube crimps, embossed codes, and dot-matrix ink printed on curved plastic bottle necks. ' +
+        'Barcode is optional: if no barcode is visible across any photo, return an empty string for "barcode". ' +
+        'For famous Indian products without a barcode (like BoroPlus tubes or local ointment/spices tubes), accurately identify the Brand and Item Name from packaging text. ' +
+        'Return ONLY a valid JSON object (no markdown, no extra text) using these exact keys:\n' +
         '{\n' +
         '  "barcode": "13-digit EAN/UPC number visible under barcode bars, or empty string",\n' +
-        '  "itemName": "Clean English product name & variant (e.g., Chaay Masala Tea Premix)",\n' +
-        '  "hindiTags": "Hindi script + Hinglish search keywords (e.g., चाय मसाला टी प्रीमिक्स chai)",\n' +
-        '  "brand": "Brand / Manufacturer name (e.g., Continental Coffee)",\n' +
-        '  "category": "Exact match from app categories (e.g., Spices & Tea, Atta & Rice, Pulses / Daal, Oils & Ghee, Milk & Dairy, Dry Fruits, Soaps & Oral, Cleaning, Biscuits & Snacks)",\n' +
+        '  "itemName": "Clean English product name & variant (e.g., BoroPlus Antiseptic Cream)",\n' +
+        '  "hindiTags": "Hindi script + Hinglish search keywords (e.g., बोरोपप्लस antiseptic cream)",\n' +
+        '  "brand": "Brand / Manufacturer name (e.g., Emami / BoroPlus)",\n' +
+        '  "category": "Exact match from app categories (e.g., Spices & Tea, Atta & Rice, Pulses / Daal, Oils & Ghee, Milk & Dairy, Dry Fruits, Soaps & Oral, Personal Care, Cleaning, Biscuits & Snacks)",\n' +
         '  "unitType": "weight OR volume OR pack",\n' +
-        '  "packSize": "Exact net weight/volume (e.g., 1 kg, 500 g, 1 L, 1 pc/pack)",\n' +
-        '  "mrp": 630,\n' +
-        '  "batchNo": "Batch or Lot number (e.g., 101010)",\n' +
-        '  "mfgDate": "YYYY-MM-DD format (e.g., 2026-10-10)",\n' +
-        '  "expiryDate": "YYYY-MM-DD format (e.g., 2027-04-09)"\n' +
+        '  "packSize": "Exact net weight/volume (e.g., 80 ml, 1 kg, 500 g, 1 pc/pack)",\n' +
+        '  "mrp": 120,\n' +
+        '  "batchNo": "Batch or Lot number from tube crimp or bottle (e.g., E2410)",\n' +
+        '  "mfgDate": "YYYY-MM-DD format or empty string",\n' +
+        '  "expiryDate": "YYYY-MM-DD format or empty string"\n' +
         '}';
+
+      var partsArr = [{ text: promptText }];
+      for (var i = 0; i < imgs.length; i++) {
+        var im = imgs[i];
+        if (im && im.base64) {
+          partsArr.push({
+            inline_data: {
+              mime_type: im.mimeType || 'image/jpeg',
+              data: im.base64
+            }
+          });
+        }
+      }
 
       var payload = {
         contents: [{
-          parts: [
-            { text: promptText },
-            {
-              inline_data: {
-                mime_type: mimeType || 'image/jpeg',
-                data: base64Data
-              }
-            }
-          ]
+          parts: partsArr
         }],
         generationConfig: {
           responseMimeType: 'application/json',
