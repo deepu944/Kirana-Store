@@ -2623,7 +2623,7 @@
       <div class="topbar-row-1">
         <div class="brand-group">
           <h1 class="brand-title">🛒 KiranaBill</h1>
-          <span class="version-badge" id="appVersionBadge">v1.1.4</span>
+          <span class="version-badge" id="appVersionBadge">v1.1.5</span>
           <span class="live-sync" id="syncStatusIndicator" title="Sync Status">
             <span class="live-dot" id="syncStatusDot"></span>
             <span id="syncStatusText" style="display:none;">Synced</span>
@@ -2754,7 +2754,7 @@
   <footer class="cart-bar" id="cartBar">
     <div class="cart-bar-inner">
       <div class="cart-summary-info">
-        <div class="cart-count-line"><span id="cartCountLine">0 Items in Ration List</span><span class="cart-version-tag" id="footerVersionBadge">v1.1.4</span></div>
+        <div class="cart-count-line"><span id="cartCountLine">0 Items in Ration List</span><span class="cart-version-tag" id="footerVersionBadge">v1.1.5</span></div>
         <div class="cart-total-line">
           <span class="cart-grand-total tabular" id="cartGrandTotal">₹0.00</span>
           <span class="cart-saved-line tabular" id="cartSavedLine">Save ₹0.00</span>
@@ -3083,7 +3083,7 @@
       </div>
       <div class="tools-modal-content">
         <!-- 1. AI Vision Key Setup -->
-        <div class="tools-card">
+        <div class="tools-card" id="toolsAiKeyCard">
           <div class="tools-card-head">
             <div class="tools-card-title-group">
               <span class="tools-card-icon" aria-hidden="true">✨</span>
@@ -3151,7 +3151,7 @@
     /* =========================================================================
        1. CONSTANTS, UNIT MULTIPLIERS & STORAGE KEYS
        ========================================================================= */
-    const APP_VERSION = '1.1.4';
+    const APP_VERSION = '1.1.5';
     const DB_VERSION = '2026-12-11-FINAL-V5';
     var APP_VERSION_KEY = 'kirana_app_version';
     var GEMINI_VISION_KEY_STORAGE = 'gemini_vision_api_key';
@@ -3977,8 +3977,27 @@
       }
     }
 
+    var GEMINI_STATUS_STORAGE = 'gemini_api_key_status';
+
+    function getStoredGeminiKeyStatus() {
+      try {
+        return String(localStorage.getItem(GEMINI_STATUS_STORAGE) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function shouldShowApiKeyInput() {
+      var key = getStoredGeminiVisionKey();
+      var status = getStoredGeminiKeyStatus();
+      if (!key) return true;
+      if (status === 'error') return true;
+      return false;
+    }
+
     function updateAiVisionKeyBadges() {
       var hasKey = !!getStoredGeminiVisionKey();
+      var showInput = shouldShowApiKeyInput();
       var badgeIds = ['aiVisionReadyBadge', 'addModalAiReadyBadge', 'scannerAiReadyBadge', 'aiKeyModalStatusBadge', 'toolsModalAiStatusBadge'];
       for (var i = 0; i < badgeIds.length; i++) {
         var el = document.getElementById(badgeIds[i]);
@@ -3987,14 +4006,21 @@
       var aiDot = document.getElementById('toolsAiDot');
       if (aiDot) aiDot.classList.toggle('active', hasKey);
 
+      var aiKeyCard = document.getElementById('toolsAiKeyCard');
+      if (aiKeyCard) {
+        aiKeyCard.style.display = showInput ? 'flex' : 'none';
+      }
+
       var linkIds = ['btnAddModalAiKeyLink', 'btnScannerAiKeyLink'];
       for (var j = 0; j < linkIds.length; j++) {
         var lk = document.getElementById(linkIds[j]);
-        if (lk) lk.textContent = hasKey ? '⚙️ Change Key' : '⚙️ Setup AI Key';
+        if (lk) {
+          lk.textContent = hasKey && !showInput ? '⚙️ Change Key' : '⚙️ Setup AI Key';
+        }
       }
       var hdrBtn = document.getElementById('btnOpenAiKeyModal');
       if (hdrBtn) {
-        hdrBtn.textContent = hasKey ? '⚙️ AI Key ✓' : '⚙️ AI Scanner Key';
+        hdrBtn.textContent = hasKey && !showInput ? '⚙️ AI Key ✓' : '⚙️ AI Scanner Key';
       }
     }
 
@@ -9148,6 +9174,11 @@
               focusBuyingPrice: true
             };
 
+            try {
+              localStorage.setItem(GEMINI_STATUS_STORAGE, 'valid');
+            } catch (e) {}
+            updateAiVisionKeyBadges();
+
             var gemParts = [];
             if (gBarcode) gemParts.push('Barcode ' + gBarcode.slice(-6));
             if (gemPrefill.name) gemParts.push(gemPrefill.name);
@@ -9163,6 +9194,15 @@
               '✨ AI Vision Auto-Filled! Enter Buying Price',
               true
             );
+          }
+
+          // Check if Gemini error is auth/quota (400, 401, 403, 429)
+          var errSt = gemRes ? Number(gemRes.status) : 0;
+          if (errSt === 400 || errSt === 401 || errSt === 403 || errSt === 429 || (gemRes && (gemRes.reason === 'invalid_key' || gemRes.reason === 'quota_exceeded'))) {
+            try {
+              localStorage.setItem(GEMINI_STATUS_STORAGE, 'error');
+            } catch (e) {}
+            updateAiVisionKeyBadges();
           }
 
           // Display exact Gemini error message in red alert box before falling back to local Barcode/OCR
@@ -10005,14 +10045,16 @@
           try {
             if (val) {
               localStorage.setItem(GEMINI_VISION_KEY_STORAGE, val);
+              localStorage.setItem(GEMINI_STATUS_STORAGE, 'valid');
             } else {
               localStorage.removeItem(GEMINI_VISION_KEY_STORAGE);
+              localStorage.removeItem(GEMINI_STATUS_STORAGE);
             }
           } catch (err) {}
           updateAiVisionKeyBadges();
           closeModal('toolsModal');
           closeModal('aiVisionKeyModal');
-          showToast(val ? '✨ AI Vision Ready! Gemini 3.5 Flash-Lite enabled' : 'AI Scanner Key cleared — using offline Barcode + OCR', !!val);
+          showToast(val ? '✨ AI Scanner Activated!' : 'AI Scanner Key cleared — using offline Barcode + OCR', !!val);
         });
       }
 
@@ -10021,7 +10063,10 @@
         btnClearKey.addEventListener('click', function () {
           var inp = document.getElementById('geminiVisionKeyInput');
           if (inp) inp.value = '';
-          try { localStorage.removeItem(GEMINI_VISION_KEY_STORAGE); } catch (err) {}
+          try {
+            localStorage.removeItem(GEMINI_VISION_KEY_STORAGE);
+            localStorage.removeItem(GEMINI_STATUS_STORAGE);
+          } catch (err) {}
           updateAiVisionKeyBadges();
           closeModal('toolsModal');
           closeModal('aiVisionKeyModal');
